@@ -11,12 +11,13 @@ def _to_pgvector_literal(vec: List[float]) -> str:
 
 def top_k_by_vector(db: Session, query_vec: List[float], top_k: int = 4) -> List[Dict[str, Any]]:
     """
-    Returns dicts: {seq, title, text, distance}
+    Returns the top_k chunks nearest to query_vec (L2), closest first.
+    Each item is a dict: {seq, title, text, distance}
     """
     vec_lit = _to_pgvector_literal(query_vec)
 
     sql = text("""
-        SELECT DISTINCT ON (c.id)
+        SELECT
             c.seq                                 AS seq,
             d.title                               AS title,
             c.text                                AS text,
@@ -24,7 +25,7 @@ def top_k_by_vector(db: Session, query_vec: List[float], top_k: int = 4) -> List
         FROM embeddings e
         JOIN chunks     c ON c.id = e.chunk_id
         JOIN documents  d ON d.id = c.document_id
-        ORDER BY c.id, distance
+        ORDER BY distance, c.id
         LIMIT :top_k
     """)
 

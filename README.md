@@ -101,6 +101,17 @@ Health check:
 curl http://127.0.0.1:8080/healthz
 ```
 
+## Tests
+The retrieval tests need a PostgreSQL database with `pgvector` available. They run in a
+scratch schema inside a transaction that is rolled back, so existing tables are not touched.
+Without `TEST_DB_URL` they are skipped.
+
+```bash
+cd backend
+pip install -e ".[dev]"
+TEST_DB_URL=postgresql+psycopg2://USER:PASSWORD@localhost:5432/DBNAME pytest
+```
+
 ## API Endpoints
 - `GET /healthz`
 - `POST /ingest/file`

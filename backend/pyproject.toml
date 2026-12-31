@@ -14,5 +14,12 @@ dependencies = [
   "pgvector"
 ]
 
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
 [tool.black]
 line-length = 100
