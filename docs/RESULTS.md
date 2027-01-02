@@ -176,6 +176,28 @@ Same 40 questions on real notes, January 2, 2027. DE2 and MC2 add 10 pieces inst
 - **Not separated:** 10 pieces and the bold line fix came together, so we can't say which one fixed 18.
 - **The script passed 32 in MC2 by luck.** It named both subjects and never picked one.
 
+## Finding 10: the simplest version did best
+
+Same 40 questions on real notes, January 2, 2027. M and M2 have the loose prompt and no checks or math by code.
+
+| | M | M2 | MC2 |
+| --- | --- | --- | --- |
+| Pieces of notes it reads | 4 | 10 | 10 |
+| Checks and math by our code | no | no | yes |
+| Right (script) | 35 | 34 | 34 |
+| Right, after reading the answers | **35** | 33 | 33 |
+| Wrong or off the question | **0** | 2 | 3 |
+| Said "I don't know" correctly, of 8 | **8** | 7 | 7 |
+| Exact line found, of 32 | 29 | 31 | 31 |
+| Writing time | **4.8 s** | 10.2 s | 16.7 s |
+
+- **Our checks and math added nothing here.** M2 and MC2 differ only in that code, and tie. The model got 31 right by itself, and the math code broke it. The second look fixed 27. MC2 is slower.
+- **4 against 10 pieces, with everything else the same:** by hand, 10 fixed 13 and broke 20, 27 and 35. It found two more of the exact lines, but brought in more unrelated text.
+- **What still fails in M:** in 17 and 32 the line never reached the model. In 8 and 13 it gave the right facts and then said "I don't know". In 21 it had the line and used another one.
+- **Careful:** DE got 34, so one or two questions could be chance. On the made-up hard questions, M got 15 and MC 20. DE and MC also ran before the bold line fix, which is what gained M question 18.
+- **Two script grades changed by hand:** 14 in M is right in other words, and 32 is right in none of the three.
+- **"Exact line found" is off by at least one:** 22 counts as not found, but every version answers it correctly.
+
 ## Mistakes in the test itself
 
 Four of our own grading decisions were wrong, and were found by reading the answers: two good refusals marked wrong, one unfinished comparison marked right, and one unfair question, now removed.

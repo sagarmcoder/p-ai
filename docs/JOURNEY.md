@@ -636,4 +636,10 @@ There are two separate questions: where do we cut, and what do we search? We use
 
 **Another idea from Sagar:** use README files too. They're full of headings and tables. We'd test on them, not train, because the model doesn't change.
 
-**Waiting for Sagar:** which chunking to build, and whether to run M, M2 and MC2 on the 40 questions first, with the notes cut the way they are today.
+**Sagar's decision, January 2, 2027:** run M, M2 and MC2 first with today's cutting. Then Layout by itself, then Line search on top, to see what each step changes. Keep test questions apart from the code.
+
+**Our check before each change: would it help on notes and questions we've never seen?** For Layout, yes: it's built from common ways of separating things in any note, and tested on made-up notes. Any repeated symbol counts as a divider.
+
+**Result: M did best, with 35 of 40 and no code checks** (RESULTS.md, finding 10). Sagar's doubt about the rules held up. Sagar now chooses which version gets Layout.
+
+**Seen in the real export:** very few divider lines, and none made of equal signs or hyphens. So Layout may change little on these notes, even if it helps on others.
