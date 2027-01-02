@@ -607,7 +607,7 @@ Sagar's point, and the better fix. Three separate things decide what the model r
 
 Raising the count pulled in the right line, and unrelated text with it. Our guess is that the line ranked 9th because it's one short line in a piece about other things. With better pieces, the right one should rank higher, and fewer would be needed.
 
-**Put to Sagar, not decided yet:** search small pieces but give the model the whole section around them, split by layout, or split by meaning.
+**Put to Sagar, not decided yet:** Layout, Meaning or Line search. They're explained below.
 
 ### Why not test M and MC, which never saw the 40 questions?
 
@@ -618,3 +618,22 @@ Also right. Both were built before those questions existed. MC already had that 
 Sagar's rule: nobody should have to explain their writing style or bring their own questions before it works. So the idea of a note about how Sagar writes is dropped. Common habits, such as headings, lists, blank lines and divider lines, should work for everyone.
 
 **Every change now has to pass two questions:** does it work for someone who isn't Sagar, and does it still work with 10,000 notes? The mixed set of 30 questions on very different made-up notes, never run so far, is the first check.
+
+### What are the three chunking options?
+
+There are two separate questions: where do we cut, and what do we search? We use these three names everywhere.
+
+| Name | What it does | Good | Not so good |
+| --- | --- | --- | --- |
+| **Layout** | Cuts at dividers, headings and blank lines. Any line made only of repeated symbols counts as a divider | Quick, free, and easy to see why it cut there | A long note with no breaks gives it nothing to go on, so it cuts by size |
+| **Meaning** | Cuts where the topic changes, by comparing each line with the next | Handles messy notes and transcripts | Slower sync, and short lines say little. Someone has to choose how different a new topic is, and tuning that on one person's notes could overfit |
+| **Line search** | Searches single lines, then gives the model the whole section | Short facts don't get buried | More to store and search, and more code. It sits on top of Layout or Meaning |
+
+- **Claude's pick:** Layout first, by itself. Add Line search only if short facts still get buried.
+- **Sagar on Layout:** these habits fit most people, and the symbol doesn't matter. It's like drawing a line across a page.
+- **Sagar on Line search:** it seemed like more hardcoding. Claude's view is that it isn't, because it treats every note and question the same, but it is extra machinery.
+- **Sagar on Meaning: keep it for later.** Other people's notes will vary, and many won't have clear breaks, so the final product will probably need it.
+
+**Another idea from Sagar:** use README files too. They're full of headings and tables. We'd test on them, not train, because the model doesn't change.
+
+**Waiting for Sagar:** which chunking to build, and whether to run M, M2 and MC2 on the 40 questions first, with the notes cut the way they are today.
