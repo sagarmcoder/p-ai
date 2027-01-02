@@ -527,3 +527,15 @@ The test uses its own database, `p_ai_eval`, so the real notes aren't touched. C
 - **Agreed by the numbers too:** by hand, MC2 beat DE2, 33 to 30. The version called best was DE, not DE2, because it had no wrong answers.
 - **Why MC2 reads better, our guess:** its prompt says to answer like a helpful friend in a sentence or two. DE2 has the long list of reading rules.
 - **Still true:** a clear answer can hide an invented detail. MC2 added one or two that the proof lines don't show.
+
+### Are we heading in the right direction?
+
+Sagar's concern, January 2, 2027: fixing each missed question with a new rule is writing if-else blocks, not machine learning. Anyone can ask a million questions about the same notes, and code can't cover them all. Sagar is right, and Claude had been steering that way with the fact check and the math code.
+
+**Rule from now on: never add a rule because one question failed.**
+
+**Sagar's idea:** besides the notes, P_AI needs general knowledge of language, like a library book or encyclopedia, so it knows that two ways of writing a month are the same thing. A language model already learned much of this in training. It was our hand-written check that didn't know it: the model had read the short form of the month correctly.
+
+**Direction proposed by Claude, not confirmed by Sagar:** search finds the right lines, the model does the understanding, and our code only connects them and shows the sources. A change stays only if it helps on notes and questions we've never seen.
+
+**Also from Sagar:** sending the notes to a cloud model is fine, if it's ever needed. That isn't the main question now.

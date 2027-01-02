@@ -377,3 +377,10 @@ The question costs assume 1,500 tokens in and 500 out each.
 - [ ] Settle on a number of pieces between 4 and 10.
 - [ ] When comparing versions, show the real answers side by side and judge more than the score: are the facts right, does it answer the question, is everything in it relevant, and is it clear? (Sagar's feedback, January 2, 2027. The order is Claude's suggestion, not agreed yet.)
 - [ ] Suggested, not agreed: use MC2's writing style for the stronger model, with DE's zero wrong answers as the bar.
+
+**Decided by Sagar, January 2, 2027:**
+
+- **No rules written to fix individual missed questions.** They don't carry over to other questions.
+- **Real notes may go to a cloud model if needed.** This replaces the limit that they stay on the Mac. They still never go in the public repo.
+
+**On hold:** the "Proposed next" list above, until Sagar agrees on a direction.
