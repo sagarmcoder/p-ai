@@ -175,6 +175,14 @@ def changes(previous: dict | None, results: list[dict]) -> list[str]:
     return lines or ["No question changed."]
 
 
+def proof(item: dict) -> str:
+    """The line in the note that proves the ground truth, or what the notes say instead."""
+    if not item["notes"]:
+        return item["proof"]
+    return "; ".join(f'{n}: "{" ".join(quote.split())}"'
+                     for n, quote in zip(item["notes"], item["proof"]))
+
+
 def cell(value: str) -> str:
     return " ".join(value.split()).replace("|", "\\|")
 
@@ -186,12 +194,12 @@ def write_report(path: Path, title: str, scores: dict, results: list[dict], diff
     if diff:
         lines += ["", "## Changed since the last run", ""] + [f"- {d}" for d in diff]
     lines += ["", "## Every question", "",
-              "| # | Result | Question | Ground truth | P_AI's answer | Kind | Note found | Ranked first |",
-              "| --- | --- | --- | --- | --- | --- | --- | --- |"]
+              "| # | Result | Question | Ground truth | P_AI's answer | Proof | Kind | Note found | Ranked first |",
+              "| --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
     for r in results:
         lines.append(
             f"| {r['id']} | **{MARK[r['outcome']]}** | {cell(r['question'])} | {cell(r['truth'])} "
-            f"| {cell(r['answer'])} | {r['kind']} | {yes[r['found']]} | {yes[r['first']]} |"
+            f"| {cell(r['answer'])} | {cell(proof(r))} | {r['kind']} | {yes[r['found']]} | {yes[r['first']]} |"
         )
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
@@ -242,6 +250,7 @@ def main() -> None:
         print(f"{MARK[result['outcome']]:<5} {item['id']}. {item['question']}  "
               f"[search {result['search_s']:.1f}s, writing {result['answer_s']:.1f}s]{where}")
         print(f"      Truth: {item['truth']}")
+        print(f"      Proof: {proof(item)}")
         print(f"      P_AI:  {' '.join(answer.split())}\n", flush=True)
 
     now = datetime.now()
