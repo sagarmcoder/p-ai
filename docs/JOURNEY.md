@@ -521,3 +521,9 @@ The test uses its own database, `p_ai_eval`, so the real notes aren't touched. C
 **DE2 and MC2 on real notes, January 2, 2027: 30 and 33 of 40.** Sagar's question was whether a self-correction loop helps. It didn't here, mostly because the hand-written check that starts it raised false alarms. Sagar's doubt about hardcoding was right again. Claude had expected the loop to fix three questions; it fixed none of them and broke one.
 
 **So is it the model now?** More likely than before. At first the model often didn't get the right line. Now it does, and it still misses.
+
+**Sagar read the answers and said the score is misleading, January 2, 2027.** MC2's answers read better than DE2's almost everywhere, even where both pass. The score only checks that the right words are there. Sagar wants answers judged on structure, whether they make sense, how relevant and accurate they are to the notes, and whether the facts check out. This is a way to read the results, not a new set of metrics.
+
+- **Agreed by the numbers too:** by hand, MC2 beat DE2, 33 to 30. The version called best was DE, not DE2, because it had no wrong answers.
+- **Why MC2 reads better, our guess:** its prompt says to answer like a helpful friend in a sentence or two. DE2 has the long list of reading rules.
+- **Still true:** a clear answer can hide an invented detail. MC2 added one or two that the proof lines don't show.

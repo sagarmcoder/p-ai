@@ -375,3 +375,5 @@ The question costs assume 1,500 tokens in and 500 out each.
 - [ ] Stop the math code from reading dates as amounts, or remove it if the stronger model doesn't need it.
 - [ ] Make question 32 fail unless the answer picks one.
 - [ ] Settle on a number of pieces between 4 and 10.
+- [ ] When comparing versions, show the real answers side by side and judge more than the score: are the facts right, does it answer the question, is everything in it relevant, and is it clear? (Sagar's feedback, January 2, 2027. The order is Claude's suggestion, not agreed yet.)
+- [ ] Suggested, not agreed: use MC2's writing style for the stronger model, with DE's zero wrong answers as the bar.
