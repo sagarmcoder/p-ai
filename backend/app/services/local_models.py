@@ -20,7 +20,7 @@ def chat(prompt: str) -> str:
             "model": settings.LOCAL_CHAT_MODEL,
             "messages": [{"role": "user", "content": prompt}],
             "stream": False,
-            "options": {"temperature": 0.2},
+            "options": {"temperature": settings.LOCAL_TEMPERATURE, "seed": 0},
         },
         timeout=300,
     )

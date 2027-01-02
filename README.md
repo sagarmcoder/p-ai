@@ -129,17 +129,26 @@ curl -X POST http://127.0.0.1:8080/notes/sync
 PDF upload still needs S3.
 
 ## Evaluation
-Questions with known answers over 49 made-up notes, in `backend/evals`. It uses its own database
-(`p_ai_eval`).
+Questions with known answers over 56 made-up notes, in `backend/evals`. It uses its own database
+(`p_ai_eval`) and compares versions that change one thing at a time.
 
 ```bash
 cd backend
-python evals/run.py "what changed"            # 40 practice questions
-python evals/run.py "what changed" --locked   # 20 questions kept aside to check for overfitting
+python evals/run.py                 # every version on the 58 practice questions
+python evals/run.py --versions B    # one version
+python evals/run.py --locked        # 26 questions kept aside to check for overfitting
 ```
 
-Each run prints the ground truth beside each answer, writes a table to
-`evals/results/latest-practice.md`, and adds a line of scores to `evals/HISTORY.md`.
+| Version | What changes |
+| --- | --- |
+| baseline | Chunks are cut at 700 characters before the model reads them |
+| A | The model reads whole chunks |
+| B | A, plus notes are split at blank lines, keep their titles, and come with a reading guide |
+
+The app runs as `baseline` by default. To use B, set `SNIPPET_MAX_CHARS=0` and `NOTES_LEGEND=true`
+in `.env`, then sync again.
+
+Results go to `evals/results/latest-compare.md`, and each run adds its scores to `evals/HISTORY.md`.
 
 ## Tests
 The retrieval tests need a PostgreSQL database with `pgvector` available. They run in a

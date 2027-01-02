@@ -1,12 +1,16 @@
-"""Score P_AI on made-up notes and keep a history of every version.
+"""Score different versions of P_AI on made-up notes, and keep a history.
 
 Run from the backend folder:
-  python evals/run.py "what changed in this version"
-  python evals/run.py "what changed in this version" --locked
+  python evals/run.py                      every version, on the practice questions
+  python evals/run.py --versions B         only version B
+  python evals/run.py --locked             the locked questions, totals only
 
-Each run prints the ground truth beside P_AI's answer, writes the same thing as a table in
-results/latest-practice.md, and adds one line of scores to HISTORY.md. It uses its own database
-(p_ai_eval), so your real notes are never touched.
+Each version is a set of switches in VERSIONS below. Changing one thing at a time and measuring
+it is called an ablation study. To try a new idea, add a version; keep the old ones.
+
+It writes results/latest-compare.md (every version side by side with the ground truth),
+results/latest-<version>.md (one version in detail), and one line per version in HISTORY.md.
+It uses its own database (p_ai_eval), so your real notes are never touched.
 """
 import argparse
 import json
@@ -31,11 +35,27 @@ EVAL_DB = "p_ai_eval"
 HISTORY = HERE / "HISTORY.md"
 RESULTS = HERE / "results"
 
+# What each version of P_AI changes. Settings are defined in app/config.py.
+VERSIONS = {
+    "baseline": {
+        "about": "P_AI as it was: chunks cut at 700 characters, no legend",
+        "settings": {"SNIPPET_MAX_CHARS": 700, "NOTES_LEGEND": False},
+    },
+    "A": {
+        "about": "Whole chunks: nothing is cut before the model reads it",
+        "settings": {"SNIPPET_MAX_CHARS": 0, "NOTES_LEGEND": False},
+    },
+    "B": {
+        "about": "A plus the legend: notes split at breaks, titles kept, reading rules in the prompt",
+        "settings": {"SNIPPET_MAX_CHARS": 0, "NOTES_LEGEND": True},
+    },
+}
+
 
 # ---------- Setup ----------
 
 def start_app():
-    """Start P_AI on the test database, with the made-up notes loaded."""
+    """Start P_AI on the test database."""
     from app.config import settings
 
     url = make_url(settings.DB_URL)
@@ -48,6 +68,7 @@ def start_app():
 
     settings.DB_URL = url.set(database=EVAL_DB).render_as_string(hide_password=False)
     settings.NOTES_DIR = str(HERE / "notes")
+    settings.LOCAL_TEMPERATURE = 0  # same question, same answer, so versions compare fairly
 
     from fastapi.testclient import TestClient
 
@@ -56,16 +77,16 @@ def start_app():
 
     if engine.url.database != EVAL_DB:
         raise SystemExit("Stopped: not connected to the test database.")
-    with engine.begin() as conn:  # start clean, so deleted or renamed notes don't linger
-        conn.execute(text("DELETE FROM documents"))
+    return TestClient(app, raise_server_exceptions=False), engine
 
-    client = TestClient(app, raise_server_exceptions=False)
-    print("Loading the made-up notes...", flush=True)
+
+def load_notes(client, engine) -> None:
+    """Start from empty and load the made-up notes the way the current version reads them."""
+    with engine.begin() as conn:
+        conn.execute(text("DELETE FROM documents"))
     response = client.post("/notes/sync")
     if response.status_code != 200:
         raise SystemExit("Loading the notes failed. Are Ollama and the database running?")
-    print(f"Loaded {response.json()['notes']} notes.\n", flush=True)
-    return client
 
 
 def time_answers() -> list[float]:
@@ -106,18 +127,31 @@ def contains(answer: str, options: str) -> bool:
     )
 
 
+NOT_GIVEN = re.compile(
+    r"(not|n't) (\w+ )?(provided|mentioned|mention|stated|state|specified|specify|given|give|listed|list|"
+    r"included|include|say|explain|explained)\b|no (information|mention)"
+)
+
+
 def grade(item: dict, answer: str, snippets: list[dict]) -> dict:
     """Judge the search, the answer and the source of one question."""
     notes, titles = item["notes"], [s["title"].strip() for s in snippets]
     # Drop source labels like [0], so they can't be mistaken for part of the answer.
     clean = re.sub(r"\[[\d,\s]+\]", "", answer).replace("’", "'").lower()
     refused = "i don't know" in clean
+    backwards = any(contains(clean, o) for o in item["must_exclude"])
 
     if notes:
-        correct = not refused and all(contains(clean, o) for o in item["must_include"])
+        if refused:
+            outcome = "missed"
+        elif all(contains(clean, o) for o in item["must_include"]) and not backwards:
+            outcome = "correct"
+        else:
+            outcome = "wrong"
     else:
-        correct = refused
-    outcome = "correct" if correct else "missed" if refused else "wrong"
+        # Saying it in other words counts too, unless it also hands over someone else's fact.
+        declined = refused or (NOT_GIVEN.search(clean) and not backwards)
+        outcome = "correct" if declined else "wrong"
 
     # A source is clear when every label in the answer points to one snippet, from a right note.
     cited = [int(n) for group in re.findall(r"\[([\d,\s]+)\]", answer)
@@ -157,22 +191,10 @@ def totals(results: list[dict]) -> dict:
 MARK = {"correct": "PASS", "missed": "MISS", "wrong": "WRONG", "error": "ERROR"}
 
 
-def last_run(name: str) -> dict | None:
-    """The newest saved run of the same questions, to compare with."""
-    for path in sorted(RESULTS.glob(f"{name}-*.json"), reverse=True):
-        run = json.loads(path.read_text(encoding="utf-8"))
-        if run["set_version"] == SET_VERSION:
-            return run
-    return None
-
-
-def changes(previous: dict | None, results: list[dict]) -> list[str]:
-    if not previous:
-        return []
-    before = {r["id"]: r["outcome"] for r in previous["results"]}
-    lines = [f"Question {r['id']}: {MARK[before[r['id']]]} to {MARK[r['outcome']]}"
-             for r in results if before.get(r["id"], r["outcome"]) != r["outcome"]]
-    return lines or ["No question changed."]
+def changes(before: list[dict], after: list[dict]) -> list[str]:
+    old = {r["id"]: r["outcome"] for r in before}
+    return [f"Question {r['id']}: {MARK[old[r['id']]]} to {MARK[r['outcome']]}"
+            for r in after if old[r["id"]] != r["outcome"]] or ["No question changed."]
 
 
 def proof(item: dict) -> str:
@@ -187,12 +209,42 @@ def cell(value: str) -> str:
     return " ".join(value.split()).replace("|", "\\|")
 
 
+def write_comparison(path: Path, runs: dict) -> None:
+    """One table with every version side by side."""
+    names = list(runs)
+    first = runs[names[0]]
+    lines = ["# Versions side by side", ""]
+    lines += [f"- **{n}:** {VERSIONS[n]['about']}" for n in names]
+    lines += ["", "| Score | " + " | ".join(names) + " |", "| --- |" + " --- |" * len(names)]
+    lines += [f"| {key} | " + " | ".join(runs[n]["scores"][key] for n in names) + " |"
+              for key in first["scores"]]
+
+    kinds = list(dict.fromkeys(r["kind"] for r in first["results"]))
+    lines += ["", "## Correct by kind of question", "",
+              "| Kind | " + " | ".join(names) + " |", "| --- |" + " --- |" * len(names)]
+    for kind in kinds:
+        row = []
+        for n in names:
+            rows = [r for r in runs[n]["results"] if r["kind"] == kind]
+            row.append(f"{sum(r['outcome'] == 'correct' for r in rows)}/{len(rows)}")
+        lines.append(f"| {kind} | " + " | ".join(row) + " |")
+
+    lines += ["", "## Every question", "",
+              "| # | Question | Ground truth | " + " | ".join(names) + " |",
+              "| --- | --- | --- |" + " --- |" * len(names)]
+    for i, r in enumerate(first["results"]):
+        answers = [runs[n]["results"][i] for n in names]
+        lines.append(f"| {r['id']} | {cell(r['question'])} | {cell(r['truth'])} | " + " | ".join(
+            f"**{MARK[a['outcome']]}** {cell(a['answer'])}" for a in answers) + " |")
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
 def write_report(path: Path, title: str, scores: dict, results: list[dict], diff: list[str]) -> None:
     yes = {True: "yes", False: "no", None: "-"}
     lines = [f"# {title}", "", "| Score | Result |", "| --- | --- |"]
     lines += [f"| {k} | {v} |" for k, v in scores.items()]
     if diff:
-        lines += ["", "## Changed since the last run", ""] + [f"- {d}" for d in diff]
+        lines += ["", "## Changed from the version before", ""] + [f"- {d}" for d in diff]
     lines += ["", "## Every question", "",
               "| # | Result | Question | Ground truth | P_AI's answer | Proof | Kind | Note found | Ranked first |",
               "| --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
@@ -213,68 +265,78 @@ def add_history(now: datetime, label: str, name: str, models: str, scores: dict)
 
 # ---------- Run ----------
 
+def ask(client, answer_times: list[float], item: dict) -> dict:
+    answer_times.clear()
+    start = time.perf_counter()
+    response = client.post("/query/query", json={"question": item["question"]})
+    total, writing = time.perf_counter() - start, sum(answer_times)
+    if response.status_code == 200:
+        body = response.json()
+        answer, snippets = body["answer"], body["snippets"]
+        graded = grade(item, answer, snippets)
+    else:
+        answer, snippets = f"ERROR {response.status_code}: {response.text}", []
+        graded = {**grade(item, answer, snippets), "outcome": "error"}
+    return {**item, "answer": answer, **graded, "titles": [s["title"] for s in snippets],
+            "search_s": round(total - writing, 2), "answer_s": round(writing, 2)}
+
+
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Score P_AI on made-up notes.")
-    parser.add_argument("label", help='what changed, for example "baseline"')
+    parser = argparse.ArgumentParser(description="Score versions of P_AI on made-up notes.")
+    parser.add_argument("--versions", nargs="+", choices=VERSIONS, default=list(VERSIONS))
     parser.add_argument("--locked", action="store_true", help="run the locked questions instead")
     args = parser.parse_args()
     name, questions = ("locked", LOCKED) if args.locked else ("practice", PRACTICE)
 
-    client = start_app()
+    client, engine = start_app()
     answer_times = time_answers()
     from app.config import settings
 
-    results = []
-    for item in questions:
-        answer_times.clear()
-        start = time.perf_counter()
-        response = client.post("/query/query", json={"question": item["question"]})
-        total = time.perf_counter() - start
-        writing = sum(answer_times)
-        if response.status_code == 200:
-            body = response.json()
-            answer, snippets = body["answer"], body["snippets"]
-            graded = grade(item, answer, snippets)
-        else:
-            answer, snippets = f"ERROR {response.status_code}: {response.text}", []
-            graded = {**grade(item, answer, snippets), "outcome": "error"}
-        result = {**item, "answer": answer, **graded,
-                  "titles": [s["title"] for s in snippets],
-                  "search_s": round(total - writing, 2), "answer_s": round(writing, 2)}
-        results.append(result)
-
-        if args.locked:
-            print(f"Question {item['id']} done", flush=True)
-            continue
-        where = {False: "  (search missed the note)"}.get(result["found"], "")
-        print(f"{MARK[result['outcome']]:<5} {item['id']}. {item['question']}  "
-              f"[search {result['search_s']:.1f}s, writing {result['answer_s']:.1f}s]{where}")
-        print(f"      Truth: {item['truth']}")
-        print(f"      Proof: {proof(item)}")
-        print(f"      P_AI:  {' '.join(answer.split())}\n", flush=True)
-
-    now = datetime.now()
     models = (f"{settings.LOCAL_EMBED_MODEL}, {settings.LOCAL_CHAT_MODEL}" if settings.USE_LOCAL
               else f"{settings.BEDROCK_EMBED_MODEL}, {settings.BEDROCK_CHAT_MODEL}")
-    scores, diff = totals(results), changes(last_run(name), results)
-
     RESULTS.mkdir(exist_ok=True)
-    (RESULTS / f"{name}-{now:%Y-%m-%d-%H%M%S}.json").write_text(
-        json.dumps({"label": args.label, "set_version": SET_VERSION, "results": results},
-                   indent=2, ensure_ascii=False), encoding="utf-8")
-    add_history(now, args.label, name, models, scores)
+    runs, previous = {}, None
 
-    print(f"\n{args.label} ({name} questions)")
-    for key, value in scores.items():
-        print(f"  {key:<16} {value}")
-    if diff and not args.locked:
-        print("\nChanged since the last run:")
-        for line in diff:
-            print(f"  {line}")
+    for version in args.versions:
+        print(f"\n===== {version}: {VERSIONS[version]['about']} =====", flush=True)
+        for key, value in VERSIONS[version]["settings"].items():
+            setattr(settings, key, value)
+        load_notes(client, engine)
+
+        results = []
+        for number, item in enumerate(questions, 1):
+            result = ask(client, answer_times, item)
+            results.append(result)
+            if args.locked:
+                print(f"{number}/{len(questions)} done", flush=True)
+                continue
+            print(f"{MARK[result['outcome']]:<5} {item['id']}. {item['question']}", flush=True)
+            if result["outcome"] != "correct":
+                print(f"      Truth: {item['truth']}")
+                print(f"      P_AI:  {' '.join(result['answer'].split())}", flush=True)
+
+        now, scores = datetime.now(), totals(results)
+        diff = changes(previous["results"], results) if previous else []
+        previous = runs[version] = {"scores": scores, "results": results}
+        (RESULTS / f"{name}-{version}-{now:%Y-%m-%d-%H%M%S}.json").write_text(
+            json.dumps({"version": version, "set_version": SET_VERSION, "models": models,
+                        **VERSIONS[version], "results": results}, indent=2, ensure_ascii=False),
+            encoding="utf-8")
+        add_history(now, version, name, models, scores)
+        if not args.locked:
+            write_report(RESULTS / f"latest-{version}.md",
+                         f"Version {version}, {now:%Y-%m-%d %H:%M}", scores, results, diff)
+
+    print(f"\n{'Score':<18}" + "".join(f"{v:<14}" for v in runs))
+    for key in next(iter(runs.values()))["scores"]:
+        print(f"{key:<18}" + "".join(f"{run['scores'][key]:<14}" for run in runs.values()))
     if not args.locked:
-        report = RESULTS / "latest-practice.md"
-        write_report(report, f"{args.label}, {now:%Y-%m-%d %H:%M}", scores, results, diff)
-        print(f"\nTable:   {report}")
+        # Running one version on its own must not replace the side-by-side table.
+        if len(runs) > 1:
+            write_comparison(RESULTS / "latest-compare.md", runs)
+            print(f"\nSide by side: {RESULTS / 'latest-compare.md'}")
+        else:
+            print(f"\nTable: {RESULTS / f'latest-{args.versions[0]}.md'}")
     print(f"History: {HISTORY}")
 
 

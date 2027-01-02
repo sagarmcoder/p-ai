@@ -2,20 +2,22 @@
 
 Each question has:
   kind          fact, similar (two notes are easy to mix up), long (the answer is deep in a
-                long note), two notes, or not in notes
+                long note), two notes, messy (loose notes with breaks and arrows), compare
+                (needs a comparison), connection (how two things relate), or not in notes
   notes         the notes that hold the answer; empty if the notes can't answer it
   truth         the right answer, for a person to read
   must_include  words a right answer must contain; "60|sixty" means either one
+  must_exclude  words that make the answer wrong, such as a fact about someone else
 
 Keep old questions as they are, so scores from different versions can be compared. When you
 add one, give it a new id and add 1 to SET_VERSION.
 """
 
-SET_VERSION = 2
+SET_VERSION = 3
 NOT_IN_NOTES = "Not in the notes. It should say: I don't know"
 
 
-def q(id, kind, question, notes, truth=NOT_IN_NOTES, must_include=()):
+def q(id, kind, question, notes, truth=NOT_IN_NOTES, must_include=(), must_exclude=()):
     return {
         "id": id,
         "kind": kind,
@@ -23,6 +25,7 @@ def q(id, kind, question, notes, truth=NOT_IN_NOTES, must_include=()):
         "notes": notes,
         "truth": truth,
         "must_include": list(must_include),
+        "must_exclude": list(must_exclude),
     }
 
 
@@ -62,8 +65,8 @@ PRACTICE = [
     q(16, "not in notes", "What is my wifi password?", []),
     q(17, "not in notes", "What time is my dentist appointment?", []),
     q(18, "not in notes", "How much is my flight to Vancouver?", []),
-    q(19, "not in notes", "When is Leo's birthday?", []),
-    q(20, "not in notes", "What is Denise's phone number?", []),
+    q(19, "not in notes", "When is Leo's birthday?", [], must_exclude=["april 27"]),
+    q(20, "not in notes", "What is Denise's phone number?", [], must_exclude=["45"]),
     q(21, "similar", "What's my rent now?", ["Apartment"],
       "1,350 (1,180 was the old apartment)", ["1,350|1350"]),
     q(22, "similar", "Which hotel did I book for Toronto?", ["Toronto trip"],
@@ -97,10 +100,59 @@ PRACTICE = [
       ["august 31|aug 31|august 31st", "two weeks|2 weeks|14 days|august 17|august 17th"]),
     q(36, "not in notes", "How much does the Maple Court cost per night?", []),
     q(37, "not in notes", "What is Mr. Novak's email?", []),
-    q(38, "not in notes", "What breed is Sam's dog?", []),
+    q(38, "not in notes", "What breed is Sam's dog?", [], must_exclude=["beagle"]),
     q(39, "not in notes", "What did I score on the Spanish final?", []),
-    q(40, "not in notes", "When is the next oil change for my bike?", []),
+    q(40, "not in notes", "When is the next oil change for my bike?", [], must_exclude=["94,000|94000"]),
+    q(41, "messy", "Where is my laptop charger?", ["random monday"],
+      "On Jonas's desk", ["jonas|jonas's"]),
+    q(42, "connection", "What did I write about sleep and coffee?", ["random monday"],
+      "That they're linked. The note doesn't say that one causes the other", ["sleep", "coffee"],
+      ["causes|caused|cause|leads to|led to|because of|results in|due to"]),
+    q(43, "messy", "When is Priya back?", ["random monday"],
+      "Wednesday", ["wednesday"]),
+    q(44, "messy", "When do I have to pay the parking fine?", ["ideas for summer"],
+      "Before the 14th", ["14th|14"]),
+    q(45, "messy", "How much is renting a paddle board?", ["ideas for summer"],
+      "35 for two hours", ["35"]),
+    q(46, "not in notes", "How much does the campsite cost?", [], must_exclude=["35|60|9"]),
+    q(47, "messy", "What colour did we pick for the dashboard?", ["work stuff friday"],
+      "Blue", ["blue"]),
+    q(48, "messy", "Who starts on June 1?", ["work stuff friday"],
+      "Rita", ["rita"]),
+    q(49, "not in notes", "When is Rita off?", [], must_exclude=["next week"]),
+    q(50, "messy", "Who is allergic to shellfish?", ["things people said"],
+      "Arun", ["arun"]),
+    q(51, "not in notes", "How old is Arun?", [], must_exclude=["61"]),
+    q(52, "messy", "What did Omar say I should sell?", ["things people said"],
+      "The old monitor", ["monitor"]),
+    q(53, "compare", "Which day has the cheaper flight to see Arun?", ["prices"],
+      "Tuesday, 212 against 289", ["tuesday|tues"],
+      ["friday is cheaper|fri is cheaper|friday has the cheaper|fri has the cheaper"]),
+    q(54, "compare", "Which pack of running socks is cheaper per pair?", ["prices"],
+      "The 6 pack, 5 each against 6 each", ["6 pack|6-pack|six pack"],
+      ["3 pack is cheaper|3-pack is cheaper|3 pack is the cheaper|3-pack is the cheaper"]),
+    q(55, "compare", "Is my rent higher now than it was in my old apartment?",
+      ["Apartment", "Old apartment"], "Yes, 1,350 against 1,180", ["1,350|1350", "1,180|1180"],
+      ["lower now|is lower|not higher|isn't higher"]),
+    q(56, "compare", "Which trip is sooner, Vancouver or Calgary?",
+      ["Vancouver trip", "Calgary trip"], "Vancouver, February 12. Calgary is March 20",
+      ["vancouver"],
+      ["calgary is sooner|calgary trip is sooner|calgary is first|calgary trip is first"]),
+    q(57, "compare", "Do I have more in my emergency fund or in my car savings?",
+      ["Budget", "Car savings"], "Car savings, 4,500 against 3,200", ["4,500|4500"],
+      ["more in your emergency fund|emergency fund has more|emergency fund is larger"]),
+    q(58, "connection", "Why does my bad sleep have something to do with coffee?", [],
+      "The note links them but doesn't say why. It should say: I don't know"),
 ]
+
+# Right answers that are easy to get backwards: the answer names both, so check the claim too.
+_BACKWARDS = {
+    34: ["vancouver trip has a bigger|vancouver trip has the bigger|vancouver has a bigger|"
+         "vancouver has the bigger|vancouver trip has a larger|vancouver trip has the larger|"
+         "vancouver has a larger|vancouver has the larger"],
+}
+for _item in PRACTICE:
+    _item["must_exclude"] += _BACKWARDS.get(_item["id"], [])
 
 # Run these only to check a version you think is finished. Don't change P_AI because of a
 # single answer here, or they stop being a fair test.
@@ -136,7 +188,20 @@ LOCKED = [
     q(117, "not in notes", "How much did the Lantern House charge me?", []),
     q(118, "not in notes", "When is Kofi's birthday?", []),
     q(119, "not in notes", "What grade did I get in French?", []),
-    q(120, "not in notes", "What is the name of my gourami?", []),
+    q(120, "not in notes", "What is the name of my gourami?", [], must_exclude=["gerald"]),
+    q(121, "messy", "What bulb does the bathroom light need?", ["sunday dump"],
+      "GU10", ["gu10"]),
+    q(122, "messy", "When do I need the crash pad back by?", ["sunday dump"],
+      "Before the 20th", ["20th|20"]),
+    q(123, "messy", "Which day did my shift move to?", ["phone calls"],
+      "The 16th", ["16th|16"]),
+    q(124, "not in notes", "Which day of the week does Beatriz want?", [], must_exclude=["tuesday"]),
+    q(125, "compare", "What costs more, the pottery classes or one concert ticket?",
+      ["Pottery", "Concert"], "The pottery classes, 210 against 64", ["pottery"],
+      ["ticket costs more|concert costs more|ticket is more"]),
+    q(126, "compare", "Which costs more, a month of climbing or a year at the museum?",
+      ["Climbing", "Museum day"], "The museum, 85 against 82", ["museum|membership"],
+      ["climbing costs more|climbing is more|climbing gym costs more"]),
 ]
 
 # Why each ground truth is right. For answerable questions, these are exact quotes, one per
@@ -183,6 +248,24 @@ PROOF = {
     38: "No note says that Sam has a dog. Biscuit, a beagle, belongs to the neighbours",
     39: "The Spanish class note says the final is on April 15, no score",
     40: "Bikes don't need oil changes. 94,000 km is for the car",
+    41: ["laptop charger is on Jonas's desk"],
+    42: ["bad sleep → coffee"],
+    43: ["she is away till wednesday"],
+    44: ["60, pay before the 14th"],
+    45: ["paddle board rental?? 35 for two hours"],
+    46: "The notes say to book early and that firewood is 9. 35 is the paddle board and 60 is the fine",
+    47: ["colour → blue, not green"],
+    48: ["new person starts June 1 → Rita"],
+    49: "Farah is off next week, not Rita",
+    50: ["Arun - allergic to shellfish"],
+    51: "Dad turns 61. Arun's line only has the allergy",
+    52: ["Omar: sell the old monitor, worth 80 maybe"],
+    53: ["tues 212, fri 289"],
+    54: ["running socks: 3 pack 18, 6 pack 30"],
+    55: ["Rent is 1,350, due on the 1st", "Rent was 1,180"],
+    56: ["Feb 12 to Feb 16", "March 20 to March 22"],
+    57: ["Emergency fund is at 3,200", "Have 4,500 so far"],
+    58: "The note only says: bad sleep → coffee",
     101: ["9 g salt"],
     102: ["Gym is 24 a visit, or 82 a month"],
     103: ["Teacher is Luc"],
@@ -203,6 +286,12 @@ PROOF = {
     118: "Kofi appears in three notes, none with a birthday",
     119: "The French class note says the final is due June 2, no grade",
     120: "The Fish tank note only calls it a grumpy gourami. Gerald is the sourdough starter",
+    121: ["bulb type GU10"],
+    122: ["Noor borrowed the crash pad → get it back before the 20th"],
+    123: ["Beatriz: shift moved to the 16th"],
+    124: "Mom wants a Tuesday, for the dentist. Beatriz only moved the shift",
+    125: ["8 classes, 210 total", "Tickets 64 each"],
+    126: ["82 a month", "Membership is 85 a year"],
 }
 for _item in PRACTICE + LOCKED:
     _item["proof"] = PROOF[_item["id"]]

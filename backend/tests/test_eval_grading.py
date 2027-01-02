@@ -1,0 +1,35 @@
+"""Check the grader on real answers it once got wrong, and on easy ones."""
+import pytest
+
+from evals.questions import LOCKED, PRACTICE
+from evals.run import grade
+
+ITEMS = {i["id"]: i for i in PRACTICE + LOCKED}
+
+
+@pytest.mark.parametrize("id, answer, outcome", [
+    # Real answers from the first runs with gemma3:4b
+    (20, "Denise’s phone number is not provided in the documents [0].", "correct"),
+    (20, "Denise’s phone number is 45 [0].", "wrong"),
+    (34, "The Vancouver trip has a bigger budget than the Toronto trip. [0] states that the Vancouver "
+         "trip has a budget of 900 all in, while [0] states that the Toronto trip has a budget of "
+         "1,400 all in.", "wrong"),
+    (19, "Leo’s birthday is April 27 [0].", "wrong"),
+    (27, "After the promo ends June 30, your internet goes up to 95 a month. I don’t know based on "
+         "the provided documents.", "missed"),
+    (37, "Mr. Novak's lesson every second Saturday at 11 with Mr. Novak, 40 each [0].", "wrong"),
+    (38, "Biscuit is a nine year old beagle [0].", "wrong"),
+    (30, "You need to bring nothing specific to the book club based on the provided documents.", "wrong"),
+    (15, "I don’t know based on the provided documents.", "missed"),
+    (2, "You have to cancel the music app trial before the 18th [6].", "correct"),
+    # Made-up answers for the newer questions
+    (34, "The Toronto trip, at 1,400 against 900 for Vancouver.", "correct"),
+    (42, "You linked bad sleep with coffee.", "correct"),
+    (42, "Bad sleep leads to coffee.", "wrong"),
+    (54, "The 6 pack is cheaper, 5 each. The 3 pack is 6 each.", "correct"),
+    (54, "The 3 pack is cheaper per pair than the 6 pack.", "wrong"),
+    (58, "The note links them but doesn't say why.", "correct"),
+    (49, "Rita is off next week.", "wrong"),
+])
+def test_grade(id, answer, outcome):
+    assert grade(ITEMS[id], answer, [])["outcome"] == outcome

@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 from ..config import settings
 from ..db import get_db
 from ..models import Chunk, Document, Embedding
-from ..services import chunker, embeddings
+from ..services import chunker, embeddings, note_layout
 
 router = APIRouter()
 
@@ -19,7 +19,11 @@ def sync_notes(db: Session = Depends(get_db)):
 
     notes = 0
     for path in sorted(folder.rglob("*.md")):
-        chunks = list(chunker.safe_chunks(path.read_text(encoding="utf-8")))
+        text = path.read_text(encoding="utf-8")
+        if settings.NOTES_LEGEND:
+            chunks = note_layout.chunks(path.stem, text)
+        else:
+            chunks = list(chunker.safe_chunks(text))
         if not chunks:
             continue
         vectors = embeddings.embed_texts(chunks)

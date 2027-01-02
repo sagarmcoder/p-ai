@@ -4,15 +4,16 @@ from pydantic import BaseModel, Field
 from typing import List
 from sqlalchemy.orm import Session
 
+from ..config import settings
 from ..db import get_db
 from ..services import embeddings, generator
 from ..services import retriever  # <-- import the module above
 
 router = APIRouter()
 
-MAX_CHARS = 700
-def _trim(txt: str, n: int = MAX_CHARS) -> str:
-    return txt if len(txt) <= n else txt[:n].rsplit(" ", 1)[0] + "…"
+def _trim(txt: str) -> str:
+    n = settings.SNIPPET_MAX_CHARS
+    return txt if n <= 0 or len(txt) <= n else txt[:n].rsplit(" ", 1)[0] + "…"
 
 # ------------ Models ------------
 

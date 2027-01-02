@@ -19,6 +19,11 @@ class Settings(BaseSettings):
     OLLAMA_URL: str = "http://localhost:11434"
     LOCAL_EMBED_MODEL: str = "bge-m3"
     LOCAL_CHAT_MODEL: str = "gemma3:4b"
+    LOCAL_TEMPERATURE: float = 0.2
+    # Longest piece of a chunk the chat model sees. 0 means the whole chunk.
+    SNIPPET_MAX_CHARS: int = 700
+    # Read notes by their layout: blank lines, titles, arrows, bold.
+    NOTES_LEGEND: bool = False
     USE_PYMUPDF: bool = True
     EMBED_BATCH_SIZE: int = 64
     EMBED_TIMEOUT_SECS: int = 30
