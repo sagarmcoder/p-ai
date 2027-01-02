@@ -8,6 +8,7 @@ from botocore.exceptions import ClientError
 
 # pull settings from your pydantic Settings
 from ..config import settings
+from . import answer_steps, examples, local_models, note_layout
 
 logger = logging.getLogger(__name__)
 
@@ -82,13 +83,20 @@ def _build_task_prompt(question: str, passages: List[Tuple[str, str, int]]) -> s
         )
 
     # default RAG QA prompt
+    guide = note_layout.SHORT_LEGEND if settings.SHORT_LEGEND else note_layout.LEGEND
+    legend = f"{guide}\n" if settings.NOTES_LEGEND else ""
+    steps = f"{answer_steps.INSTRUCTIONS}\n" if settings.ANSWER_STEPS else ""
+    solved = f"{examples.EXAMPLES}\n" if settings.ANSWER_EXAMPLES else ""
     return (
         "You are a helpful assistant. Use ONLY the provided context to answer.\n"
         "If the answer is not in the context, say: “I don’t know based on the provided documents.”\n"
         "Cite snippets by their [index] where relevant.\n\n"
+        f"{legend}"
+        f"{solved}"
+        f"{steps}"
         f"Question:\n{question}\n\n"
         f"Context:\n{context}\n\n"
-        "Answer:"
+        f"{'About:' if settings.ANSWER_STEPS else 'Answer:'}"
     )
 
 
@@ -204,7 +212,13 @@ def generate_answer(question: str, passages: List[Tuple[str, str, int]]) -> str:
     Build a RAG prompt from passages and call Bedrock.
     passages: [(title, text, idx), ...]
     """
-    prompt = _build_task_prompt(question, passages)
+    return complete(_build_task_prompt(question, passages))
+
+
+def complete(prompt: str, schema: dict | None = None) -> str:
+    """Send a prompt to the chat model. The schema is only enforced by the local model."""
+    if settings.USE_LOCAL:
+        return local_models.chat(prompt, schema)
     payload = _build_payload(MODEL_ID, prompt)
     # Debug: model + payload keys (safe)
     logger.debug("Invoking model=%s in region=%s with keys=%s", MODEL_ID, BEDROCK_REGION, list(payload.keys()))

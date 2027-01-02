@@ -29,6 +29,7 @@ class Chunk(Base):
     meta_json = Column(JSONB, default=dict)
     document = relationship("Document", back_populates="chunks")
     embedding = relationship("Embedding", back_populates="chunk", uselist=False, cascade="all, delete-orphan")
+    lines = relationship("LineEmbedding", cascade="all, delete-orphan")
 
 class Embedding(Base):
     __tablename__ = "embeddings"
@@ -37,3 +38,11 @@ class Embedding(Base):
     # ✅ pgvector(1024) matches your DB schema
     vector = Column(PGVector(1024))
     chunk = relationship("Chunk", back_populates="embedding")
+
+
+class LineEmbedding(Base):
+    """One line of a chunk, used instead of Embedding when LINE_SEARCH is on."""
+    __tablename__ = "line_embeddings"
+    id = Column(Integer, primary_key=True)
+    chunk_id = Column(Integer, ForeignKey("chunks.id", ondelete="CASCADE"), index=True, nullable=False)
+    vector = Column(PGVector(1024))

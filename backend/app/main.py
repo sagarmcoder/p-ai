@@ -1,7 +1,7 @@
 # fastAPI app initialization
 
 from fastapi import FastAPI
-from .routers import ingest, query
+from .routers import ingest, notes, query
 
 
 
@@ -18,10 +18,16 @@ def root():
 
 
 app.include_router(ingest.router, prefix="/ingest", tags=["ingest"])
+app.include_router(notes.router, prefix="/notes", tags=["notes"])
 app.include_router(query.router, prefix ='/query', tags=["query"])
 
 
 from .db import Base, engine
 from . import models  # ensure models are imported/registered
+
+from sqlalchemy import text
+
+with engine.begin() as conn:
+    conn.execute(text("CREATE EXTENSION IF NOT EXISTS vector"))
 
 Base.metadata.create_all(bind=engine)

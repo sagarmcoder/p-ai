@@ -10,9 +10,18 @@ dependencies = [
   "psycopg2-binary",
   "boto3",
   "pymupdf",
+  "pdfminer.six",
+  "httpx",
   "python-multipart",
   "pgvector"
 ]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
 
 [tool.black]
 line-length = 100

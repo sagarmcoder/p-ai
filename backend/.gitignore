@@ -49,3 +49,6 @@ out/
 # PDFs
 *.pdf
 
+
+# Local eval results
+evals/results/
