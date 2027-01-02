@@ -134,8 +134,8 @@ Questions with known answers over 56 made-up notes, in `backend/evals`. It uses 
 
 ```bash
 cd backend
-python evals/run.py                 # every version on the 58 practice questions
-python evals/run.py --versions B    # one version
+python evals/run.py                 # every version on the 57 practice questions
+python evals/run.py --versions C    # one version, compared with saved runs of the others
 python evals/run.py --locked        # 26 questions kept aside to check for overfitting
 ```
 
@@ -144,9 +144,10 @@ python evals/run.py --locked        # 26 questions kept aside to check for overf
 | baseline | Chunks are cut at 700 characters before the model reads them |
 | A | The model reads whole chunks |
 | B | A, plus notes are split at blank lines, keep their titles, and come with a reading guide |
+| C | B, plus five steps before each answer, including a check that the notes really answer it |
 
 The app runs as `baseline` by default. To use B, set `SNIPPET_MAX_CHARS=0` and `NOTES_LEGEND=true`
-in `.env`, then sync again.
+in `.env`, then sync again. For C, also set `ANSWER_STEPS=true`.
 
 Results go to `evals/results/latest-compare.md`, and each run adds its scores to `evals/HISTORY.md`.
 

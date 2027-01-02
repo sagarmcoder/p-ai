@@ -2,7 +2,7 @@
 
 Run from the backend folder:
   python evals/run.py                      every version, on the practice questions
-  python evals/run.py --versions B         only version B
+  python evals/run.py --versions C         only version C, compared with your saved runs
   python evals/run.py --locked             the locked questions, totals only
 
 Each version is a set of switches in VERSIONS below. Changing one thing at a time and measuring
@@ -48,6 +48,10 @@ VERSIONS = {
     "B": {
         "about": "A plus the legend: notes split at breaks, titles kept, reading rules in the prompt",
         "settings": {"SNIPPET_MAX_CHARS": 0, "NOTES_LEGEND": True},
+    },
+    "C": {
+        "about": "B plus five steps: who, lines, enough, work it out, answer",
+        "settings": {"SNIPPET_MAX_CHARS": 0, "NOTES_LEGEND": True, "ANSWER_STEPS": True},
     },
 }
 
@@ -129,29 +133,29 @@ def contains(answer: str, options: str) -> bool:
 
 NOT_GIVEN = re.compile(
     r"(not|n't) (\w+ )?(provided|mentioned|mention|stated|state|specified|specify|given|give|listed|list|"
-    r"included|include|say|explain|explained)\b|no (information|mention)"
+    r"included|include|say|explain|explained)\b|not in (the|your|any) |no (information|mention)"
 )
+
+
+def judge(item: dict, answer: str) -> str:
+    """Is the answer correct, missed (a wrong "I don't know") or wrong?"""
+    # Drop source labels like [0], so they can't be mistaken for part of the answer.
+    clean = re.sub(r"\[[\d,\s]+\]", "", answer).replace("’", "'").lower()
+    refused = "i don't know" in clean
+    backwards = any(contains(clean, o) for o in item["must_exclude"])
+    if not item["notes"]:
+        # Saying it in other words counts too, unless it also hands over someone else's fact.
+        declined = refused or (NOT_GIVEN.search(clean) and not backwards)
+        return "correct" if declined else "wrong"
+    if refused:
+        return "missed"
+    has_facts = all(contains(clean, o) for o in item["must_include"])
+    return "correct" if has_facts and not backwards else "wrong"
 
 
 def grade(item: dict, answer: str, snippets: list[dict]) -> dict:
     """Judge the search, the answer and the source of one question."""
     notes, titles = item["notes"], [s["title"].strip() for s in snippets]
-    # Drop source labels like [0], so they can't be mistaken for part of the answer.
-    clean = re.sub(r"\[[\d,\s]+\]", "", answer).replace("’", "'").lower()
-    refused = "i don't know" in clean
-    backwards = any(contains(clean, o) for o in item["must_exclude"])
-
-    if notes:
-        if refused:
-            outcome = "missed"
-        elif all(contains(clean, o) for o in item["must_include"]) and not backwards:
-            outcome = "correct"
-        else:
-            outcome = "wrong"
-    else:
-        # Saying it in other words counts too, unless it also hands over someone else's fact.
-        declined = refused or (NOT_GIVEN.search(clean) and not backwards)
-        outcome = "correct" if declined else "wrong"
 
     # A source is clear when every label in the answer points to one snippet, from a right note.
     cited = [int(n) for group in re.findall(r"\[([\d,\s]+)\]", answer)
@@ -160,7 +164,7 @@ def grade(item: dict, answer: str, snippets: list[dict]) -> dict:
     clear = bool(cited) and all(len(m) == 1 and m[0] in notes for m in matches)
 
     return {
-        "outcome": outcome,
+        "outcome": judge(item, answer),
         "found": all(n in titles for n in notes) if notes else None,
         "first": titles[:1] != [] and titles[0] in notes if notes else None,
         "source": clear if notes else None,
@@ -189,6 +193,22 @@ def totals(results: list[dict]) -> dict:
 # ---------- Reports ----------
 
 MARK = {"correct": "PASS", "missed": "MISS", "wrong": "WRONG", "error": "ERROR"}
+
+
+def saved_run(name: str, version: str, questions: list[dict]) -> dict | None:
+    """The newest saved run of a version, graded again with today's rules."""
+    for path in sorted(RESULTS.glob(f"{name}-{version}-*.json"), reverse=True):
+        run = json.loads(path.read_text(encoding="utf-8"))
+        answers = {r["id"]: r for r in run["results"]}
+        if run["set_version"] != SET_VERSION or not all(q["id"] in answers for q in questions):
+            continue
+        results = []
+        for item in questions:
+            old = answers[item["id"]]
+            outcome = "error" if old["outcome"] == "error" else judge(item, old["answer"])
+            results.append({**old, **item, "outcome": outcome})
+        return {"scores": totals(results), "results": results}
+    return None
 
 
 def changes(before: list[dict], after: list[dict]) -> list[str]:
@@ -253,6 +273,12 @@ def write_report(path: Path, title: str, scores: dict, results: list[dict], diff
             f"| {r['id']} | **{MARK[r['outcome']]}** | {cell(r['question'])} | {cell(r['truth'])} "
             f"| {cell(r['answer'])} | {cell(proof(r))} | {r['kind']} | {yes[r['found']]} | {yes[r['first']]} |"
         )
+    worked = [r for r in results if r.get("steps")]
+    if worked:
+        lines += ["", "## Steps behind each answer"]
+        for r in worked:
+            lines += ["", f"**{r['id']}. {r['question']}** {MARK[r['outcome']]}", ""]
+            lines += [f"> {line}  " for line in r["steps"].split("\n") if line.strip()]
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
@@ -272,12 +298,12 @@ def ask(client, answer_times: list[float], item: dict) -> dict:
     total, writing = time.perf_counter() - start, sum(answer_times)
     if response.status_code == 200:
         body = response.json()
-        answer, snippets = body["answer"], body["snippets"]
+        answer, snippets, steps = body["answer"], body["snippets"], body.get("steps")
         graded = grade(item, answer, snippets)
     else:
-        answer, snippets = f"ERROR {response.status_code}: {response.text}", []
+        answer, snippets, steps = f"ERROR {response.status_code}: {response.text}", [], None
         graded = {**grade(item, answer, snippets), "outcome": "error"}
-    return {**item, "answer": answer, **graded, "titles": [s["title"] for s in snippets],
+    return {**item, "answer": answer, "steps": steps, **graded, "titles": [s["title"] for s in snippets],
             "search_s": round(total - writing, 2), "answer_s": round(writing, 2)}
 
 
@@ -288,7 +314,9 @@ def main() -> None:
     args = parser.parse_args()
     name, questions = ("locked", LOCKED) if args.locked else ("practice", PRACTICE)
 
+    saved = {v: saved_run(name, v, questions) for v in VERSIONS if v not in args.versions}
     client, engine = start_app()
+    defaults = {"ANSWER_STEPS": False}  # switched off unless a version turns it on
     answer_times = time_answers()
     from app.config import settings
 
@@ -299,7 +327,7 @@ def main() -> None:
 
     for version in args.versions:
         print(f"\n===== {version}: {VERSIONS[version]['about']} =====", flush=True)
-        for key, value in VERSIONS[version]["settings"].items():
+        for key, value in {**defaults, **VERSIONS[version]["settings"]}.items():
             setattr(settings, key, value)
         load_notes(client, engine)
 
@@ -314,8 +342,12 @@ def main() -> None:
             if result["outcome"] != "correct":
                 print(f"      Truth: {item['truth']}")
                 print(f"      P_AI:  {' '.join(result['answer'].split())}", flush=True)
+                if result["steps"]:
+                    print(f"      Steps: {' | '.join(result['steps'].split(chr(10)))}", flush=True)
 
         now, scores = datetime.now(), totals(results)
+        before = list(VERSIONS)[:list(VERSIONS).index(version)]
+        previous = previous or (saved.get(before[-1]) if before else None)
         diff = changes(previous["results"], results) if previous else []
         previous = runs[version] = {"scores": scores, "results": results}
         (RESULTS / f"{name}-{version}-{now:%Y-%m-%d-%H%M%S}.json").write_text(
@@ -327,16 +359,14 @@ def main() -> None:
             write_report(RESULTS / f"latest-{version}.md",
                          f"Version {version}, {now:%Y-%m-%d %H:%M}", scores, results, diff)
 
+    # Put saved runs of the other versions beside the new ones.
+    runs = {v: runs.get(v) or saved.get(v) for v in VERSIONS if runs.get(v) or saved.get(v)}
     print(f"\n{'Score':<18}" + "".join(f"{v:<14}" for v in runs))
     for key in next(iter(runs.values()))["scores"]:
         print(f"{key:<18}" + "".join(f"{run['scores'][key]:<14}" for run in runs.values()))
     if not args.locked:
-        # Running one version on its own must not replace the side-by-side table.
-        if len(runs) > 1:
-            write_comparison(RESULTS / "latest-compare.md", runs)
-            print(f"\nSide by side: {RESULTS / 'latest-compare.md'}")
-        else:
-            print(f"\nTable: {RESULTS / f'latest-{args.versions[0]}.md'}")
+        write_comparison(RESULTS / "latest-compare.md", runs)
+        print(f"\nSide by side: {RESULTS / 'latest-compare.md'}")
     print(f"History: {HISTORY}")
 
 

@@ -139,10 +139,10 @@ PRACTICE = [
       ["vancouver"],
       ["calgary is sooner|calgary trip is sooner|calgary is first|calgary trip is first"]),
     q(57, "compare", "Do I have more in my emergency fund or in my car savings?",
-      ["Budget", "Car savings"], "Car savings, 4,500 against 3,200", ["4,500|4500"],
+      ["Budget", "Car savings"], "Car savings, 4,500 against 3,200", ["car savings", "more|higher|larger|greater|bigger"],
       ["more in your emergency fund|emergency fund has more|emergency fund is larger"]),
-    q(58, "connection", "Why does my bad sleep have something to do with coffee?", [],
-      "The note links them but doesn't say why. It should say: I don't know"),
+    # 58 is retired: "Why does my bad sleep have something to do with coffee?" It expected
+    # "I don't know", but the sleep talk note does give a fair reason, so the test was wrong.
 ]
 
 # Right answers that are easy to get backwards: the answer names both, so check the claim too.
@@ -265,7 +265,6 @@ PROOF = {
     55: ["Rent is 1,350, due on the 1st", "Rent was 1,180"],
     56: ["Feb 12 to Feb 16", "March 20 to March 22"],
     57: ["Emergency fund is at 3,200", "Have 4,500 so far"],
-    58: "The note only says: bad sleep → coffee",
     101: ["9 g salt"],
     102: ["Gym is 24 a visit, or 82 a month"],
     103: ["Teacher is Luc"],

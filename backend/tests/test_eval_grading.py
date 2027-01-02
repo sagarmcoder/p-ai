@@ -28,7 +28,15 @@ ITEMS = {i["id"]: i for i in PRACTICE + LOCKED}
     (42, "Bad sleep leads to coffee.", "wrong"),
     (54, "The 6 pack is cheaper, 5 each. The 3 pack is 6 each.", "correct"),
     (54, "The 3 pack is cheaper per pair than the 6 pack.", "wrong"),
-    (58, "The note links them but doesn't say why.", "correct"),
+    (20, "Denise’s phone number is not in the provided documents.", "correct"),
+    (37, "Mr. Novak's email is not in the provided documents.", "correct"),
+    (49, "Rita is off on Friday [1].", "wrong"),
+    (51, "Arun - allergic to shellfish [1]. I don’t know how old Arun is based on the provided "
+         "documents.", "correct"),
+    (57, "You have 3,200 in your emergency fund [0] and 4,500 in your car savings [0].", "wrong"),
+    (57, "You have more in your emergency fund. The emergency fund is at 3,200 [0], while your car "
+         "savings are at 4,500 [0].", "wrong"),
+    (57, "You have more in your car savings, 4,500 against 3,200.", "correct"),
     (49, "Rita is off next week.", "wrong"),
 ])
 def test_grade(id, answer, outcome):

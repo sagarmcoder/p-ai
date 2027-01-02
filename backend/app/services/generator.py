@@ -8,7 +8,7 @@ from botocore.exceptions import ClientError
 
 # pull settings from your pydantic Settings
 from ..config import settings
-from . import local_models, note_layout
+from . import answer_steps, local_models, note_layout
 
 logger = logging.getLogger(__name__)
 
@@ -84,14 +84,16 @@ def _build_task_prompt(question: str, passages: List[Tuple[str, str, int]]) -> s
 
     # default RAG QA prompt
     legend = f"{note_layout.LEGEND}\n" if settings.NOTES_LEGEND else ""
+    steps = f"{answer_steps.INSTRUCTIONS}\n" if settings.ANSWER_STEPS else ""
     return (
         "You are a helpful assistant. Use ONLY the provided context to answer.\n"
         "If the answer is not in the context, say: “I don’t know based on the provided documents.”\n"
         "Cite snippets by their [index] where relevant.\n\n"
         f"{legend}"
+        f"{steps}"
         f"Question:\n{question}\n\n"
         f"Context:\n{context}\n\n"
-        "Answer:"
+        f"{'About:' if settings.ANSWER_STEPS else 'Answer:'}"
     )
 
 

@@ -24,6 +24,8 @@ class Settings(BaseSettings):
     SNIPPET_MAX_CHARS: int = 700
     # Read notes by their layout: blank lines, titles, arrows, bold.
     NOTES_LEGEND: bool = False
+    # Work through five steps before answering.
+    ANSWER_STEPS: bool = False
     USE_PYMUPDF: bool = True
     EMBED_BATCH_SIZE: int = 64
     EMBED_TIMEOUT_SECS: int = 30
