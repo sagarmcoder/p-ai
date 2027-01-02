@@ -673,3 +673,15 @@ So the number of pieces is the only difference between them, and it goes both wa
 Sagar's question. It's common advice for writing prompts, because "never do X" doesn't say what to do instead. Our own example: the rule "Give the answer or say you don't know, never both" was still broken several times.
 
 **Idea for after this batch:** reword that rule as what to do, as its own change, and measure it. The prompts of M and M2 stay the same until then, so the chunking results stay comparable.
+
+### What does Layout do beyond dividers, headings and blank lines?
+
+Claude had added three things without asking, and brought them to Sagar on January 2, 2027, before any run:
+
+| Extra | Sagar's answer |
+| --- | --- |
+| A bold line that stands alone starts a new piece | Yes, if it really stands alone. Check all around it. Proposed: nothing to its left or right, and a gap above. Text may follow directly below |
+| Each piece is labelled with its heading | Sagar wondered if a label is too strong, and left it to Claude. Chosen: a hint, "found under this heading", that ends at the next heading or divider. The note's own text stays as it is |
+| Long pieces are cut between lines | **Never cut inside a line.** Look for a real separation first, such as a few empty lines. Where to cut a long topic is still open |
+
+Sagar's way of looking at it: think about how the model would scan a note, and give it the clearest version of that.

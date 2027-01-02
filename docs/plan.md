@@ -1,5 +1,7 @@
 # P_AI plan
 
+> ⭐ **Our rule:** build every change from habits most people share, check it on made-up notes, and lock it before we look at any scores.
+
 Written January 1, 2027, and added to since. "You" is Sagar. Newest decisions are at the end. Real notes are never quoted here.
 
 ## Where we are
