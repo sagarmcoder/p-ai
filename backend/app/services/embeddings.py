@@ -6,6 +6,7 @@
 import os, json, boto3, time
 from botocore.config import Config
 from ..config import settings
+from . import local_models
 
 # region & tuning from env
 _REGION   = settings.BEDROCK_REGION or settings.AWS_REGION
@@ -52,6 +53,8 @@ def _embed_one(text: str) -> list[float]:
     raise RuntimeError(f"Unexpected embed response keys={list(data.keys())}")
 
 def embed_texts(texts: list[str]) -> list[list[float]]:
+    if settings.USE_LOCAL:
+        return local_models.embed(texts)
     out: list[list[float]] = []
     for i, t in enumerate(texts):
         vec = _embed_one(t)

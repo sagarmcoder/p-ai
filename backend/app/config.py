@@ -14,6 +14,11 @@ class Settings(BaseSettings):
     AWS_PROFILE: str | None = None
     # add these
     DRY_INGEST: bool = False
+    USE_LOCAL: bool = False
+    NOTES_DIR: str = "~/Documents/P_AI-notes"
+    OLLAMA_URL: str = "http://localhost:11434"
+    LOCAL_EMBED_MODEL: str = "bge-m3"
+    LOCAL_CHAT_MODEL: str = "gemma3:4b"
     USE_PYMUPDF: bool = True
     EMBED_BATCH_SIZE: int = 64
     EMBED_TIMEOUT_SECS: int = 30

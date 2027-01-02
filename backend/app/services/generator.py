@@ -8,6 +8,7 @@ from botocore.exceptions import ClientError
 
 # pull settings from your pydantic Settings
 from ..config import settings
+from . import local_models
 
 logger = logging.getLogger(__name__)
 
@@ -205,6 +206,8 @@ def generate_answer(question: str, passages: List[Tuple[str, str, int]]) -> str:
     passages: [(title, text, idx), ...]
     """
     prompt = _build_task_prompt(question, passages)
+    if settings.USE_LOCAL:
+        return local_models.chat(prompt)
     payload = _build_payload(MODEL_ID, prompt)
     # Debug: model + payload keys (safe)
     logger.debug("Invoking model=%s in region=%s with keys=%s", MODEL_ID, BEDROCK_REGION, list(payload.keys()))

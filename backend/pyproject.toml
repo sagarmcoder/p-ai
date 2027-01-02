@@ -10,6 +10,8 @@ dependencies = [
   "psycopg2-binary",
   "boto3",
   "pymupdf",
+  "pdfminer.six",
+  "httpx",
   "python-multipart",
   "pgvector"
 ]
