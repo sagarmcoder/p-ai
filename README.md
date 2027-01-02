@@ -137,6 +137,7 @@ cd backend
 python evals/run.py                 # every version on the 57 practice questions
 python evals/run.py --versions C    # one version, compared with saved runs of the others
 python evals/run.py --hard --versions DE   # a quick look at 20 questions, mostly ones that went wrong
+python evals/run.py --mixed --versions MC  # 30 questions on tables, logs, emails, lecture notes and more
 python evals/run.py --locked        # 26 questions kept aside to check for overfitting
 ```
 

@@ -3,11 +3,13 @@ from pathlib import Path
 
 import pytest
 
+from evals.mixed import MIXED
 from evals.questions import LOCKED, PRACTICE
 
 NOTES = {p.stem: p.read_text(encoding="utf-8")
-         for p in (Path(__file__).parent.parent / "evals" / "notes").glob("*.md")}
-ALL = PRACTICE + LOCKED
+         for folder in ("notes", "notes_mixed")
+         for p in (Path(__file__).parent.parent / "evals" / folder).glob("*.md")}
+ALL = PRACTICE + LOCKED + MIXED
 
 
 @pytest.mark.parametrize("item", [i for i in ALL if i["notes"]], ids=lambda i: str(i["id"]))

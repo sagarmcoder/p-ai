@@ -12,6 +12,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+from evals.mixed import MIXED  # noqa: E402
 from evals.questions import LOCKED, PRACTICE  # noqa: E402
 from evals.run import MARK, SWITCHES_OFF, VERSIONS, judge, load_notes, start_app  # noqa: E402
 
@@ -27,7 +28,7 @@ def main() -> None:
     parser.add_argument("id", type=int, help="the question number")
     parser.add_argument("--version", choices=VERSIONS, default="B")
     args = parser.parse_args()
-    item = next((i for i in PRACTICE + LOCKED if i["id"] == args.id), None)
+    item = next((i for i in PRACTICE + LOCKED + MIXED if i["id"] == args.id), None)
     if item is None:
         raise SystemExit(f"There is no question {args.id}.")
 
@@ -37,7 +38,7 @@ def main() -> None:
 
     for key, value in {**SWITCHES_OFF, **VERSIONS[args.version]["settings"]}.items():
         setattr(settings, key, value)
-    load_notes(client, engine)
+    load_notes(client, engine, item in MIXED)
 
     found = client.post("/query/search", json={"query": item["question"]}).json()
     passages = [(s["title"], s["text"], s["seq"]) for s in found]

@@ -4,6 +4,7 @@ Run from the backend folder:
   python evals/run.py                      every version, on the practice questions
   python evals/run.py --versions C         only version C, compared with your saved runs
   python evals/run.py --hard --versions DE  a quick look at the questions that went wrong before
+  python evals/run.py --mixed --versions MC  30 questions on very different kinds of notes
   python evals/run.py --locked             the locked questions, totals only
 
 Each version is a set of switches in VERSIONS below. Changing one thing at a time and measuring
@@ -30,6 +31,7 @@ warnings.filterwarnings("ignore")
 from sqlalchemy import create_engine, text  # noqa: E402
 from sqlalchemy.engine import make_url  # noqa: E402
 
+from evals.mixed import MIXED  # noqa: E402
 from evals.questions import HARD, LOCKED, PRACTICE, SET_VERSION  # noqa: E402
 
 EVAL_DB = "p_ai_eval"
@@ -97,7 +99,6 @@ def start_app():
             conn.execute(text(f"CREATE DATABASE {EVAL_DB}"))
 
     settings.DB_URL = url.set(database=EVAL_DB).render_as_string(hide_password=False)
-    settings.NOTES_DIR = str(HERE / "notes")
     settings.LOCAL_TEMPERATURE = 0  # same question, same answer, so versions compare fairly
 
     from fastapi.testclient import TestClient
@@ -110,13 +111,16 @@ def start_app():
     return TestClient(app, raise_server_exceptions=False), engine
 
 
-def load_notes(client, engine) -> None:
+def load_notes(client, engine, mixed: bool = False) -> None:
     """Start from empty and load the made-up notes the way the current version reads them."""
+    from app.config import settings
+
     with engine.begin() as conn:
         conn.execute(text("DELETE FROM documents"))
-    response = client.post("/notes/sync")
-    if response.status_code != 200:
-        raise SystemExit("Loading the notes failed. Are Ollama and the database running?")
+    for folder in ["notes", "notes_mixed"] if mixed else ["notes"]:
+        settings.NOTES_DIR = str(HERE / folder)
+        if client.post("/notes/sync").status_code != 200:
+            raise SystemExit("Loading the notes failed. Are Ollama and the database running?")
 
 
 def time_answers() -> list[float]:
@@ -338,13 +342,17 @@ def main() -> None:
     parser.add_argument("--versions", nargs="+", choices=VERSIONS, default=list(VERSIONS))
     parser.add_argument("--locked", action="store_true", help="run the locked questions instead")
     parser.add_argument("--hard", action="store_true", help="only the questions that went wrong before")
+    parser.add_argument("--mixed", action="store_true", help="questions on different kinds of notes")
     args = parser.parse_args()
-    if args.hard and args.locked:
-        parser.error("choose --hard or --locked, not both")
+    if args.hard + args.locked + args.mixed > 1:
+        parser.error("choose only one of --hard, --mixed and --locked")
     name, questions = ("locked", LOCKED) if args.locked else ("practice", PRACTICE)
     saved_name = name  # full practice runs hold the hard questions too
     if args.hard:
         name, questions = "hard", [i for i in PRACTICE if i["id"] in HARD]
+    if args.mixed:
+        name = saved_name = "mixed"
+        questions = MIXED
 
     saved = {v: saved_run(saved_name, v, questions) or saved_run(name, v, questions) for v in VERSIONS if v not in args.versions}
     client, engine = start_app()
@@ -354,7 +362,7 @@ def main() -> None:
     own_model = {"LOCAL_CHAT_MODEL": settings.LOCAL_CHAT_MODEL, "LOCAL_THINK": settings.LOCAL_THINK}
     RESULTS.mkdir(exist_ok=True)
     runs, previous = {}, None
-    prefix = "hard-" if args.hard else ""  # so the full reports aren't overwritten
+    prefix = f"{name}-" if args.hard or args.mixed else ""  # so the full reports aren't overwritten
 
     for version in args.versions:
         print(f"\n===== {version}: {VERSIONS[version]['about']} =====", flush=True)
@@ -362,7 +370,7 @@ def main() -> None:
             setattr(settings, key, value)
         models = (f"{settings.LOCAL_EMBED_MODEL}, {settings.LOCAL_CHAT_MODEL}" if settings.USE_LOCAL
                   else f"{settings.BEDROCK_EMBED_MODEL}, {settings.BEDROCK_CHAT_MODEL}")
-        load_notes(client, engine)
+        load_notes(client, engine, args.mixed)
 
         results = []
         for number, item in enumerate(questions, 1):
