@@ -146,11 +146,14 @@ python evals/run.py --locked        # 26 questions kept aside to check for overf
 | A | The model reads whole chunks |
 | B | A, plus notes are split at blank lines, keep their titles, and come with a reading guide |
 | C | B, plus five steps before each answer, including a check that the notes really answer it |
+| EX | B, plus four solved examples in the prompt |
+| Q | B, with a newer chat model (`ollama pull qwen3.5:4b`, 3.3 GB) |
 | DE | B, plus two jobs done by code: checking that a fact is about who or what was asked, and comparing or adding numbers |
 
 The app runs as `baseline` by default. To use B, set `SNIPPET_MAX_CHARS=0` and `NOTES_LEGEND=true`
 in `.env`, then sync again. For C, also set `ANSWER_STEPS=true`. For DE, set
-`FACT_CHECK=true` and `CODE_MATH=true` instead.
+`FACT_CHECK=true` and `CODE_MATH=true` instead. For EX, set
+`ANSWER_EXAMPLES=true`. For Q, set `LOCAL_CHAT_MODEL=qwen3.5:4b` and `LOCAL_THINK=false`.
 
 To see why an answer came out the way it did, run `python evals/explain.py 49 --version B`. It asks the
 same question again with one piece of the notes removed each time.

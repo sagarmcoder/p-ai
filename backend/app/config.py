@@ -20,10 +20,14 @@ class Settings(BaseSettings):
     LOCAL_EMBED_MODEL: str = "bge-m3"
     LOCAL_CHAT_MODEL: str = "gemma3:4b"
     LOCAL_TEMPERATURE: float = 0.2
+    # Set to false for a model that thinks out loud first, such as qwen3.5. Leave empty otherwise.
+    LOCAL_THINK: bool | None = None
     # Longest piece of a chunk the chat model sees. 0 means the whole chunk.
     SNIPPET_MAX_CHARS: int = 700
     # Read notes by their layout: blank lines, titles, arrows, bold.
     NOTES_LEGEND: bool = False
+    # Show the model a few solved examples first.
+    ANSWER_EXAMPLES: bool = False
     # Work through five steps before answering.
     ANSWER_STEPS: bool = False
     # Check with code that an answer's facts are about who or what was asked.

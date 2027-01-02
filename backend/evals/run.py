@@ -58,9 +58,19 @@ VERSIONS = {
         "about": "B plus code: it checks whose fact it is, and does the comparing and adding",
         "settings": {"SNIPPET_MAX_CHARS": 0, "NOTES_LEGEND": True, "FACT_CHECK": True, "CODE_MATH": True},
     },
+    "EX": {
+        "about": "B plus four solved examples in the prompt, and no checks by code",
+        "settings": {"SNIPPET_MAX_CHARS": 0, "NOTES_LEGEND": True, "ANSWER_EXAMPLES": True},
+    },
+    "Q": {
+        "about": "B with a newer model, qwen3.5:4b, and no checks by code",
+        "settings": {"SNIPPET_MAX_CHARS": 0, "NOTES_LEGEND": True,
+                     "LOCAL_CHAT_MODEL": "qwen3.5:4b", "LOCAL_THINK": False},
+    },
 }
 # Switched off unless a version turns them on.
-SWITCHES_OFF = {"ANSWER_STEPS": False, "FACT_CHECK": False, "CODE_MATH": False}
+SWITCHES_OFF = {"ANSWER_STEPS": False, "FACT_CHECK": False, "CODE_MATH": False,
+                "ANSWER_EXAMPLES": False}
 
 
 # ---------- Setup ----------
@@ -332,16 +342,17 @@ def main() -> None:
     answer_times = time_answers()
     from app.config import settings
 
-    models = (f"{settings.LOCAL_EMBED_MODEL}, {settings.LOCAL_CHAT_MODEL}" if settings.USE_LOCAL
-              else f"{settings.BEDROCK_EMBED_MODEL}, {settings.BEDROCK_CHAT_MODEL}")
+    own_model = {"LOCAL_CHAT_MODEL": settings.LOCAL_CHAT_MODEL, "LOCAL_THINK": settings.LOCAL_THINK}
     RESULTS.mkdir(exist_ok=True)
     runs, previous = {}, None
     prefix = "hard-" if args.hard else ""  # so the full reports aren't overwritten
 
     for version in args.versions:
         print(f"\n===== {version}: {VERSIONS[version]['about']} =====", flush=True)
-        for key, value in {**SWITCHES_OFF, **VERSIONS[version]["settings"]}.items():
+        for key, value in {**SWITCHES_OFF, **own_model, **VERSIONS[version]["settings"]}.items():
             setattr(settings, key, value)
+        models = (f"{settings.LOCAL_EMBED_MODEL}, {settings.LOCAL_CHAT_MODEL}" if settings.USE_LOCAL
+                  else f"{settings.BEDROCK_EMBED_MODEL}, {settings.BEDROCK_CHAT_MODEL}")
         load_notes(client, engine)
 
         results = []

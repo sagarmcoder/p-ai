@@ -23,6 +23,7 @@ def chat(prompt: str, schema: dict | None = None) -> str:
             "stream": False,
             "options": {"temperature": settings.LOCAL_TEMPERATURE, "seed": 0},
             **({"format": schema} if schema else {}),
+            **({} if settings.LOCAL_THINK is None else {"think": settings.LOCAL_THINK}),
         },
         timeout=300,
     )
