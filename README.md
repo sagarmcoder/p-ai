@@ -149,6 +149,9 @@ python evals/run.py --locked        # 26 questions kept aside to check for overf
 The app runs as `baseline` by default. To use B, set `SNIPPET_MAX_CHARS=0` and `NOTES_LEGEND=true`
 in `.env`, then sync again. For C, also set `ANSWER_STEPS=true`.
 
+To see why an answer came out the way it did, run `python evals/explain.py 49 --version B`. It asks the
+same question again with one piece of the notes removed each time.
+
 Results go to `evals/results/latest-compare.md`, and each run adds its scores to `evals/HISTORY.md`.
 
 ## Tests
