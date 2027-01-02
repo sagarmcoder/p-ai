@@ -590,3 +590,31 @@ The model never remembers them, so to the model they're always new. The risk is 
 Long notes are cut into pieces. For each question, search ranks all the pieces by how close they are in meaning, and the model only reads the top few. With 4, the right piece can be missed: it was ranked 5th and 9th on two questions. With 10, it's nearly always there, but so is more text that has nothing to do with the question. We picked 10 after seeing those two misses, so M (4) against M2 (10), with everything else the same, tests whether it really helps.
 
 **Status:** Sagar likes testing M, M2 and MC2, and hasn't said go yet.
+
+### Who decides things like the number of pieces?
+
+**Sagar does.** Claude went from 4 pieces to 10 without asking, and that was wrong, because it changes what the model sees and so how well it answers. From January 2, 2027, any choice that affects answers (pieces, chunking, search, prompt, model) goes to Sagar first, before anything changes: the options, what each costs, and Claude's pick. Sagar picks and says why, and then both discuss it.
+
+### Why not improve the chunking instead of changing the number of pieces?
+
+Sagar's point, and the better fix. Three separate things decide what the model reads:
+
+| | Question it answers |
+| --- | --- |
+| **Chunking** | What goes inside each piece? |
+| **Ranking** | Which pieces come first? |
+| **Count** | How many does the model read? |
+
+Raising the count pulled in the right line, and unrelated text with it. Our guess is that the line ranked 9th because it's one short line in a piece about other things. With better pieces, the right one should rank higher, and fewer would be needed.
+
+**Put to Sagar, not decided yet:** search small pieces but give the model the whole section around them, split by layout, or split by meaning.
+
+### Why not test M and MC, which never saw the 40 questions?
+
+Also right. Both were built before those questions existed. MC already had that fair run: 33 by hand. M has never run on them, so it still can. Sagar doesn't have to write new questions for now. Real ones can come from using the app.
+
+### What if someone else uses it?
+
+Sagar's rule: nobody should have to explain their writing style or bring their own questions before it works. So the idea of a note about how Sagar writes is dropped. Common habits, such as headings, lists, blank lines and divider lines, should work for everyone.
+
+**Every change now has to pass two questions:** does it work for someone who isn't Sagar, and does it still work with 10,000 notes? The mixed set of 30 questions on very different made-up notes, never run so far, is the first check.

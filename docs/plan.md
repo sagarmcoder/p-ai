@@ -384,3 +384,5 @@ The question costs assume 1,500 tokens in and 500 out each.
 - **Real notes may go to a cloud model if needed.** This replaces the limit that they stay on the Mac. They still never go in the public repo.
 
 **On hold:** the "Proposed next" list above, until Sagar agrees on a direction.
+- **Sagar decides every choice that affects answers,** before it's built: options, costs and Claude's pick, then a discussion. Going from 4 to 10 pieces wasn't asked, so it's open again.
+- **It has to work for other people's notes and at scale,** not only for Sagar's. No setup about someone's writing style.
