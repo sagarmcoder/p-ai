@@ -779,3 +779,15 @@ January 2, 2027, 12:28 PM. Before more testing, Sagar asked for a full analysis 
 **Open:** which model writes, whether pieces of real notes may leave the Mac for it, and whether 10 pieces does better with a stronger writer. Nothing is built or run until Sagar decides.
 
 **Sagar's view on cutting:** probably no more of it, because there's no point in tuning it for a model this small.
+
+### Sagar's questions about the analysis
+
+January 2, 2027. Sagar asked for one detailed file, because the sets were hard to keep apart.
+
+**Does the model really understand the question?** For one fact in one place, mostly yes. Not reliably when it must add, compare, notice whose fact it is, or say that something isn't there.
+
+**Does it form relations?** Sometimes. It joined notes correctly a few times, and wrongly when they only shared a word.
+
+**Why do people use Ollama or Gemma?** Ollama is the program that runs models, and Gemma is the model. Small models are mostly used for narrow jobs: sorting requests, pulling out fields, short summaries, and choosing a tool. Looking up one fact in notes is within its reach. Being a trusted assistant isn't.
+
+**What did it change?** The writer is the next thing to change, not the cutting. Scores are in Finding 13 of `RESULTS.md`.

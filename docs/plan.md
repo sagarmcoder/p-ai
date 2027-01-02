@@ -416,6 +416,8 @@ The question costs assume 1,500 tokens in and 500 out each.
 - [x] Run M's six sets on the Mac (Sagar said go, January 2, 2027). Today's cutting and Fading text tie, see Finding 11 in `RESULTS.md`.
 - [x] Run M2's six sets right after. M beats it in every set, see Finding 12.
 - [x] Lock everything as tested: commit `4367cde`, described in `CHECKPOINT.md`.
+- [x] Read all 840 answers and score the two phases apart, see Finding 13. Claude's advice: keep today's cutting, and test a stronger writer with 4 and 10 pieces.
+- [ ] Later, in finding: bold lines shouldn't become headings, and long notes where every piece has the same title look alike to the search.
 - [ ] Discuss: keep the finding part, and let a stronger model write the answers (Sagar's idea).
 - [ ] Sagar reads the answers side by side and picks what's next. Claude's pick: gemma4:12b (7.2 GB, same family, free), on the two tied sets, same 70 questions.
 - [ ] Later: a better model on the winning setup, then let it ask for the next piece itself.

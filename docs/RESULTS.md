@@ -235,10 +235,26 @@ The same six sets with M2, which reads 10 pieces instead of 4. Right answers out
 - **M got more right in all six sets, and never more wrong.** It also writes about 1.5 to 2 times as fast. One lead of two questions could be chance, but six out of six points the same way.
 - **More text makes this model invent things.** M2 made up a price, a name and sales that never happened. M2 knew when to say "I don't know" less often in four of the sets.
 - **On the mixed notes it fails easy questions it got right with 4 pieces:** where the umbrella is, whether 40 or 25 is more, and what 20 + 15 + 10 makes.
-- **Full Layout is the weakest set for both.** Why isn't known yet. One guess is that its headings and smaller pieces change which text is shown.
+- **Full Layout is the weakest set for both.** Part of the reason is in Finding 13.
 - **Fading text beat Closest lines for both M and M2,** by 3 questions each. It never clearly beat today's cutting.
 - **Line search puts the right note first more often on the mixed notes:** 26 of 28 against 22. The score barely moved, because the model already got those right.
 - **The script isn't good enough for small gaps.** Reading the answers changed its grade on several questions in most sets, in both directions. It can't tell "40 against 25, so the project is worth more" from the right answer.
+
+## Finding 13: finding works, writing is what fails
+
+January 2, 2027. All 840 answers of the six sets, read next to the exact text the model was given. The two phases are scored apart, on the 60 questions the notes can answer.
+
+| | M, 4 pieces | M2, 10 pieces |
+| --- | --- | --- |
+| The right line was found | 57 to 59 | 58 to 60 |
+| Found, and then answered right | 53 to 56 | 44 to 53 |
+
+- **17 of the 125 failures come from finding.** The other 108 happened with the right line in front of the model, or on questions the notes can't answer.
+- **The biggest kinds of failure:** saying something the notes don't say (36), only "I don't know" with the line there (21), mixing lines or notes (19), and the right facts followed by "I don't know" (18).
+- **Extra text hurts sums and comparisons most:** 31 of 36 right with 4 pieces, 17 of 36 with 10.
+- **Its tone says nothing.** Most wrong answers sound as sure as the right ones.
+- **Why Full Layout is weakest, seen in the text it was given:** it took one bold line for a heading, and repeated it above many pieces that had nothing to do with it. Closest lines and Fading text were built on top of it, so they carry the same flaw.
+- **Limits:** 70 questions, one person's notes, graded by reading. The failure kinds are Claude's judgement.
 
 ## Mistakes in the test itself
 
