@@ -26,6 +26,11 @@ def test_questions_are_read_from_the_file():
     assert second["notes"] == [] and second["kind"] == "not in notes"
 
 
+def test_an_answer_can_need_two_notes():
+    item = parse("## 1\nQuestion: Which?\nMust have: 5\nNote: A + B\nProof: a 5 + b 3\n")[0]
+    assert item["notes"] == ["A", "B"] and item["proof"] == ["a 5", "b 3"]
+
+
 def test_a_question_without_something_to_check_is_refused():
     with pytest.raises(SystemExit):
         parse("## 1\nQuestion: Hm?\nNote: Money\n")

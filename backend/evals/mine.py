@@ -31,6 +31,7 @@ The model drafted these from your notes. It makes mistakes, so check every one:
 - Reword the rest the way you would really ask. Drafts copy the note's words, which is too easy.
 - **Must have** is what a right answer has to contain. Use | between spellings, such as 60 | sixty,
   and ; between things that must all be there.
+- If the answer needs two notes, write both with " + " between them, and do the same for Proof.
 - Add your own, above all ones your notes can't answer. For those, write "Note: none".
 """
 PROMPT = """Here is a piece of someone's personal notes. Write {count} short questions they might ask later.
@@ -66,7 +67,7 @@ def parse(text: str) -> list[dict]:
         fields = {k.strip().lower(): v.strip() for k, v in
                   re.findall(r"^([A-Za-z ]+):[ \t]*(.*)$", body, flags=re.MULTILINE)}
         question, note = fields.get("question", ""), fields.get("note", "")
-        where = f"Question {heading.strip()} in {QUESTIONS.name}"
+        where = f"Question {heading.strip()}"
         if not question or not note:
             raise SystemExit(f"{where} needs a Question and a Note.")
         none = note.lower() == "none"
@@ -77,23 +78,24 @@ def parse(text: str) -> list[dict]:
         items.append({
             "id": int(re.match(r"\d+", heading)[0]) if re.match(r"\d+", heading) else len(items) + 1,
             "kind": "not in notes" if none else "mine", "question": question,
-            "notes": [] if none else [note],
+            "notes": [] if none else [n.strip() for n in note.split(" + ")],
             "truth": fields.get("answer", "") or "Not in the notes. It should say: I don't know",
             "must_include": [] if none else must, "must_exclude": [],
-            "proof": fields.get("proof", "") if none else [fields.get("proof", "")],
+            "proof": fields.get("proof", "") if none else fields.get("proof", "").split(" + "),
         })
     if len({i["id"] for i in items}) != len(items):
-        raise SystemExit(f"Two questions in {QUESTIONS.name} have the same number.")
+        raise SystemExit("Two questions have the same number.")
     return items
 
 
-def questions() -> tuple[list[dict], str]:
+def questions(name: str = QUESTIONS.name) -> tuple[list[dict], str]:
     """Return the questions and a short code that changes whenever they do."""
-    if not QUESTIONS.exists():
-        raise SystemExit("No questions yet. Run: python evals/mine.py")
-    items = parse(QUESTIONS.read_text(encoding="utf-8"))
+    path = HOME / name
+    if not path.exists():
+        raise SystemExit(f"{path} doesn't exist. To draft questions, run: python evals/mine.py")
+    items = parse(path.read_text(encoding="utf-8"))
     if not items:
-        raise SystemExit(f"{QUESTIONS} has no questions.")
+        raise SystemExit(f"{path} has no questions.")
     return items, hashlib.sha256(json.dumps(items).encode()).hexdigest()[:8]
 
 

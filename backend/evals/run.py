@@ -354,6 +354,8 @@ def main() -> None:
     parser.add_argument("--hard", action="store_true", help="only the questions that went wrong before")
     parser.add_argument("--mixed", action="store_true", help="questions on different kinds of notes")
     parser.add_argument("--mine", action="store_true", help="your own notes and questions")
+    parser.add_argument("--questions", default=mine.QUESTIONS.name,
+                        help="with --mine, which file in P_AI-test to use")
     parser.add_argument("--seed", type=int, help="with --mine, rearrange copies of your notes")
     args = parser.parse_args()
     if args.hard + args.locked + args.mixed + args.mine > 1:
@@ -375,7 +377,7 @@ def main() -> None:
 
         if not settings.USE_LOCAL:
             raise SystemExit("Set USE_LOCAL=true first, so your notes stay on this computer.")
-        questions, set_version = mine.questions()
+        questions, set_version = mine.questions(args.questions)
         name = saved_name = "mine" if args.seed is None else f"mine-seed{args.seed}"
         own_notes = Path(settings.NOTES_DIR).expanduser()
         folders = (own_notes if args.seed is None else mine.rearranged(own_notes, args.seed),)
