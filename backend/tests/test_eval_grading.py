@@ -36,6 +36,8 @@ ITEMS = {i["id"]: i for i in PRACTICE + LOCKED}
     (57, "You have 3,200 in your emergency fund [0] and 4,500 in your car savings [0].", "wrong"),
     (57, "You have more in your emergency fund. The emergency fund is at 3,200 [0], while your car "
          "savings are at 4,500 [0].", "wrong"),
+    (4, "According to the gym plan, my goal is to squat 100kg by June [0].", "correct"),
+    (54, "The 3-pack of running socks costs $18 and the 6-pack costs $30 [2].", "wrong"),
     (57, "You have more in your car savings, 4,500 against 3,200.", "correct"),
     (49, "Rita is off next week.", "wrong"),
 ])
