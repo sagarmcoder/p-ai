@@ -394,7 +394,7 @@ The question costs assume 1,500 tokens in and 500 out each.
 **Next, in Sagar's order (January 2, 2027):**
 
 - [x] Run M, M2 and MC2 on the 40 real questions. M got 35, the others 33.
-- [x] Write Layout (`app/services/layout_chunks.py`), off by default. It also counts sections that were cut only because they were too long, which will show if Meaning is needed.
+- [x] Write Layout (now `app/services/layout.py`), off by default.
 - [ ] Only M and M2 continue (Sagar). Settle those two before any chunking change.
 - [ ] Sagar picks what comes next: the mixed notes, Layout or Line search.
 - [ ] Add Line search on top and run again.
@@ -409,6 +409,9 @@ The question costs assume 1,500 tokens in and 500 out each.
 | Layout plus Line search | both sets | both sets |
 
 - **Keep a change only if** it helps on both sets and adds no wrong answers. One or two questions is a tie, and the simpler version wins a tie.
-- [ ] Sagar decides the Line search choices.
-- [ ] Write Line search, check both on made-up notes, lock the code, run the batch.
+- [x] Sagar decides the Line search choices: search each line with its title and heading, read its piece, count different pieces.
+- [x] Write Basic Layout, Line search and Full Layout, each with its own switch, and check them on made-up notes.
+- [ ] Sagar decides how Linked pieces fades with distance.
+- [ ] Write Linked pieces, check it the same way, then lock the code.
+- [ ] Run M on the Mac. M2 runs later, when Sagar is away from it.
 - [ ] After the batch: reword "never both" as what to do, and measure it alone.

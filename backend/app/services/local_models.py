@@ -3,7 +3,12 @@ import httpx
 from ..config import settings
 
 
-def embed(texts: list[str]) -> list[list[float]]:
+def embed(texts: list[str], batch: int = 200) -> list[list[float]]:
+    """Long notes can have hundreds of lines, so they go in batches."""
+    return [v for i in range(0, len(texts), batch) for v in _embed(texts[i:i + batch])]
+
+
+def _embed(texts: list[str]) -> list[list[float]]:
     response = httpx.post(
         f"{settings.OLLAMA_URL}/api/embed",
         json={"model": settings.LOCAL_EMBED_MODEL, "input": texts},

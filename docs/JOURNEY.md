@@ -703,3 +703,38 @@ Sagar noticed that Layout had grown into several changes at once, so a score cou
 **Is it hardcoding or overfitting?** No, as long as it treats every note the same way. It keeps information that cutting throws away. It would become overfitting if we chose how much to link by checking which setting fixes our own questions.
 
 **Waiting for Sagar:** whether to run all five in one batch, the first three first, or all five on M only, and the choices for Line search and Linked pieces.
+
+### Line search, settled by Sagar
+
+January 2, 2027. Sagar chose "Yes, use all three":
+
+1. Each line is searched together with its note title and heading, so a short line like "doors 7 pm" still says what it's about.
+2. The model reads the piece that line sits in, up to about 1,200 characters. One line is too little and the whole note is too much.
+3. M gets 4 different pieces and M2 gets 10. If two lines found are in the same piece, it takes one spot, not two.
+
+### Is Linked pieces the same as Line search?
+
+No. Line search **finds** the right piece. Linked pieces shows what's **around** it once it's found. Sagar's picture of it: one topic, then the next, then a new one, all joined in the order they sit in the note.
+
+**Sagar's addition:** the closest neighbours should count most, and each one further away should count less, like a scale that fades. **Still open**, with three options: fading text (3 lines one step away, 1 line at two steps, only the heading at three), a fading search score, or only the closest 2 or 3 lines.
+
+**What might happen:** it could help when an answer runs across two pieces. It could hurt by adding text that distracts a small model. The test will tell.
+
+### Where do the five sets run?
+
+On Sagar's Mac, M first. M2 waits until Sagar is away from the Mac. Nothing runs until all five sets are written, checked on made-up notes and locked.
+
+### Sets 2, 3 and 4 are written
+
+Each has its own switch, and each adds one thing to the set before: `M.basic`, `M.line`, `M.full`, and the same for M2. Checked on made-up notes only: where notes are cut, that no words are lost, and that one piece never takes two spots. No real scores yet.
+
+**Small cases that came up while writing it:**
+
+| Case | What happens |
+| --- | --- |
+| A bold title or heading with nothing under it | Kept as ordinary text, because it may be a note in itself. Two in a row are both given as hints |
+| Blocks of code | Never cut at lines inside them that look like headings or dividers |
+| A divider made of any symbol | Counts, as long as the whole line is one symbol repeated 3 or more times |
+| A long topic with several equally big gaps | Cut at the one nearest the middle |
+
+**Worth knowing before reading the scores:** Basic Layout only differs from Today's cutting where a note has divider lines. Few of the test notes do, so sets 1 and 2 may come out almost the same. That would say something about these notes, not that dividers don't matter.

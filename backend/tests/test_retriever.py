@@ -12,7 +12,7 @@ os.environ.setdefault("DB_URL", TEST_DB_URL or "postgresql+psycopg2://unused/unu
 os.environ.setdefault("S3_BUCKET", "unused")
 
 from app.db import Base  # noqa: E402
-from app.models import Chunk, Document, Embedding  # noqa: E402
+from app.models import Chunk, Document, Embedding, LineEmbedding  # noqa: E402
 from app.services.retriever import top_k_by_vector  # noqa: E402
 
 pytestmark = pytest.mark.skipif(not TEST_DB_URL, reason="TEST_DB_URL is not set")
@@ -77,3 +77,16 @@ def test_top_k_larger_than_corpus_returns_everything_in_order(db):
     rows = top_k_by_vector(db, vec(0.0), top_k=10)
 
     assert [r["seq"] for r in rows] == [1, 0]
+
+
+def test_line_search_gives_each_chunk_one_place(db):
+    doc = Document(title="doc", s3_uri="s3://test/doc", mime="text/markdown")
+    for seq, distances in enumerate([[5.0, 4.0], [1.0, 2.0, 9.0], [3.0]]):
+        doc.chunks.append(Chunk(seq=seq, text=f"piece {seq}", meta_json={},
+                                lines=[LineEmbedding(vector=vec(d)) for d in distances]))
+    db.add(doc)
+    db.flush()
+
+    rows = top_k_by_vector(db, vec(0.0), top_k=2, by_line=True)
+
+    assert [(r["seq"], r["distance"]) for r in rows] == [(1, 1.0), (2, 3.0)]

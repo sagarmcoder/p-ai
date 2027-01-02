@@ -96,9 +96,22 @@ VERSIONS = {
                      "LOCAL_CHAT_MODEL": "qwen3.5:4b", "LOCAL_THINK": False},
     },
 }
+# The steps of the chunking test. Each adds one thing to the step before.
+CHUNKING_STEPS = {
+    "basic": ("basic Layout: also cut at divider lines", {"CHUNKING": "basic"}),
+    "line": ("basic Layout and Line search", {"CHUNKING": "basic", "LINE_SEARCH": True}),
+    "full": ("full Layout and Line search", {"CHUNKING": "full", "LINE_SEARCH": True}),
+}
+for _name in ("M", "M2"):
+    for _step, (_about, _settings) in CHUNKING_STEPS.items():
+        VERSIONS[f"{_name}.{_step}"] = {
+            "about": f"{_name} with {_about}",
+            "settings": {**VERSIONS[_name]["settings"], **_settings}}
+
 # Switched off unless a version turns them on.
 SWITCHES_OFF = {"ANSWER_STEPS": False, "FACT_CHECK": False, "CODE_MATH": False,
-                "ANSWER_EXAMPLES": False, "SECOND_LOOK": False, "TOP_K": 4, "SHORT_LEGEND": False}
+                "ANSWER_EXAMPLES": False, "SECOND_LOOK": False, "TOP_K": 4,
+                "CHUNKING": "today", "LINE_SEARCH": False, "SHORT_LEGEND": False}
 
 
 # ---------- Setup ----------

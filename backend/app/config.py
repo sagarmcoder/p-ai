@@ -24,8 +24,11 @@ class Settings(BaseSettings):
     LOCAL_THINK: bool | None = None
     # Longest piece of a chunk the chat model sees. 0 means the whole chunk.
     SNIPPET_MAX_CHARS: int = 700
-    # Cut notes at dividers, headings and blank lines, and never in the middle of a line that fits.
-    LAYOUT_CHUNKS: bool = False
+    # How notes are cut: "today", "basic" (also at divider lines) or "full" (also bold titles,
+    # headings as hints, and long topics at their gaps). Sync again after changing it.
+    CHUNKING: str = "today"
+    # Search every line, then give the model the piece that the line sits in. Sync again too.
+    LINE_SEARCH: bool = False
     # How many pieces of the notes the chat model gets.
     TOP_K: int = 4
     # How much the local chat model can read at once, in tokens. Ollama silently cuts the rest.

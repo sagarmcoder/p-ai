@@ -5,10 +5,20 @@ from sqlalchemy.orm import Session
 
 from ..config import settings
 from ..db import get_db
-from ..models import Chunk, Document, Embedding
-from ..services import chunker, embeddings, layout_chunks, note_layout
+from ..models import Chunk, Document, Embedding, LineEmbedding
+from ..services import chunker, embeddings, layout, note_layout
 
 router = APIRouter()
+
+
+def _cut(title: str, text: str) -> list[layout.Piece]:
+    if settings.CHUNKING == "basic":
+        return layout.basic(title, text)
+    if settings.CHUNKING == "full":
+        return layout.full(title, text)
+    if settings.NOTES_LEGEND:
+        return [layout.Piece(*chunk.split("\n", 1)) for chunk in note_layout.chunks(title, text)]
+    return [layout.Plain(chunk) for chunk in chunker.safe_chunks(text)]
 
 
 @router.post("/sync")
@@ -17,29 +27,29 @@ def sync_notes(db: Session = Depends(get_db)):
     if not folder.is_dir():
         raise HTTPException(404, f"Notes folder not found: {folder}")
 
-    notes = pieces = cut_by_size = 0
+    notes = pieces = 0
     for path in sorted(folder.rglob("*.md")):
-        text = path.read_text(encoding="utf-8")
-        if settings.LAYOUT_CHUNKS:
-            chunks, long_sections = layout_chunks.chunks(path.stem, text)
-            cut_by_size += long_sections
-        elif settings.NOTES_LEGEND:
-            chunks = note_layout.chunks(path.stem, text)
-        else:
-            chunks = list(chunker.safe_chunks(text))
-        if not chunks:
+        found = _cut(path.stem, path.read_text(encoding="utf-8"))
+        if not found:
             continue
-        vectors = embeddings.embed_texts(chunks)
 
         uri = path.as_uri()
         db.query(Document).filter(Document.s3_uri == uri).delete()
 
         doc = Document(title=path.stem, s3_uri=uri, mime="text/markdown")
-        for seq, (text, vector) in enumerate(zip(chunks, vectors)):
-            doc.chunks.append(Chunk(seq=seq, text=text, embedding=Embedding(vector=vector)))
+        # One list of texts to index for each piece: its lines, or the piece as a whole.
+        indexed = [p.lines_for_search if settings.LINE_SEARCH else [p.for_search] for p in found]
+        vectors = iter(embeddings.embed_texts([t for texts in indexed for t in texts]))
+        for seq, (piece, texts) in enumerate(zip(found, indexed)):
+            chunk = Chunk(seq=seq, text=piece.for_model)
+            if settings.LINE_SEARCH:
+                chunk.lines = [LineEmbedding(vector=next(vectors)) for _ in texts]
+            else:
+                chunk.embedding = Embedding(vector=next(vectors))
+            doc.chunks.append(chunk)
         db.add(doc)
         notes += 1
-        pieces += len(chunks)
+        pieces += len(found)
 
     db.commit()
-    return {"notes": notes, "pieces": pieces, "cut_by_size": cut_by_size}
+    return {"notes": notes, "pieces": pieces}
