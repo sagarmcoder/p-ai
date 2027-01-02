@@ -397,3 +397,16 @@ The question costs assume 1,500 tokens in and 500 out each.
 - [ ] Sagar picks what comes next: the mixed notes, Layout or Line search.
 - [ ] Add Line search on top and run again.
 - [ ] Run the best one on the 30 mixed questions, which no version has seen.
+
+**Agreed plan (Sagar, January 2, 2027):** one batch, about an hour, with all code locked before it starts.
+
+| | M (4 pieces) | M2 (10 pieces) |
+| --- | --- | --- |
+| Today's cutting | real 40 done: 35. Mixed 30 to run | real 40 done: 33. Mixed 30 to run |
+| Layout | both sets | both sets |
+| Layout plus Line search | both sets | both sets |
+
+- **Keep a change only if** it helps on both sets and adds no wrong answers. One or two questions is a tie, and the simpler version wins a tie.
+- [ ] Sagar decides the Line search choices.
+- [ ] Write Line search, check both on made-up notes, lock the code, run the batch.
+- [ ] After the batch: reword "never both" as what to do, and measure it alone.

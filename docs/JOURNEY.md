@@ -663,3 +663,13 @@ So the number of pieces is the only difference between them, and it goes both wa
 **Short answer:** "Not by itself. It's about giving each piece one clear topic, so its embedding stands for something. It can still overfit if we choose the cutting by what fixes our own test questions."
 
 **Plan being discussed, not agreed yet:** run M and M2 with Today's cutting, then Layout, then Layout plus Line search, on both the 40 real questions and the 30 mixed ones. All code is finished and locked before the batch starts. A change stays only if it helps on both sets without adding wrong answers. A gap of one or two questions counts as a tie.
+
+**Sagar agreed to this plan, January 2, 2027.** Also agreed: in a tie, the simpler version wins. Layout and Line search are first checked on a few made-up notes, looking only at whether notes are cut and found properly, not at scores. Line search without Layout is left out for now.
+
+**Claude's principles for building it, from Sagar:** use general habits of note writing, keep test questions and their answers out of the code and the prompt, and bring Sagar every choice that affects answers. Waiting for Sagar: the Line search choices, and whether Layout keeps three extras Claude added (bold lines as small headings, headings that label everything under them, and long pieces cut between lines).
+
+### Is it better to tell a model what to do than what not to do?
+
+Sagar's question. It's common advice for writing prompts, because "never do X" doesn't say what to do instead. Our own example: the rule "Give the answer or say you don't know, never both" was still broken several times.
+
+**Idea for after this batch:** reword that rule as what to do, as its own change, and measure it. The prompts of M and M2 stay the same until then, so the chunking results stay comparable.
