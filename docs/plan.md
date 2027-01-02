@@ -400,7 +400,7 @@ The question costs assume 1,500 tokens in and 500 out each.
 - [ ] Add Line search on top and run again.
 - [ ] Run the best one on the 30 mixed questions, which no version has seen.
 
-**Agreed plan (Sagar, January 2, 2027):** one batch, about an hour, with all code locked before it starts.
+**Agreed plan (Sagar, January 2, 2027), now being split into five sets, see `JOURNEY.md`:** one batch, about an hour, with all code locked before it starts.
 
 | | M (4 pieces) | M2 (10 pieces) |
 | --- | --- | --- |

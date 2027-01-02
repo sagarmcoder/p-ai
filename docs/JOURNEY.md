@@ -685,3 +685,21 @@ Claude had added three things without asking, and brought them to Sagar on Janua
 | Long pieces are cut between lines | **Never cut inside a line.** Look for a real separation first, such as a few empty lines. Where to cut a long topic is still open |
 
 Sagar's way of looking at it: think about how the model would scan a note, and give it the clearest version of that.
+
+**One line longer than the size limit:** planned to be cut at the end of a sentence, never in the middle of one, because some exports put a whole transcript on one line. Sagar was told and hasn't confirmed it yet.
+
+### Which change brought what? Five sets, one step at a time
+
+Sagar noticed that Layout had grown into several changes at once, so a score couldn't show which one helped. On January 2, 2027, the plan was split into five sets. Each adds one thing to the set before:
+
+1. **Today's cutting**
+2. **Basic Layout:** divider lines and blank-line gaps only
+3. **Line search**
+4. **Full Layout:** bold titles, headings as hints, and long topics cut at the biggest gap, then at the end of a line (settled by Sagar: "exactly")
+5. **Linked pieces:** each piece knows what's above and below it
+
+**Linked pieces is Sagar's idea.** In notes, what sits above or below something often matters. It works like a linked list: each piece points to its neighbours. This is known as neighbour or window retrieval.
+
+**Is it hardcoding or overfitting?** No, as long as it treats every note the same way. It keeps information that cutting throws away. It would become overfitting if we chose how much to link by checking which setting fixes our own questions.
+
+**Waiting for Sagar:** whether to run all five in one batch, the first three first, or all five on M only, and the choices for Line search and Linked pieces.
