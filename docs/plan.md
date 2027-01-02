@@ -366,3 +366,12 @@ The question costs assume 1,500 tokens in and 500 out each.
 - **Decision: one version with all the changes, not one at a time.** The saved steps show what the second look did on each question, so its effect can still be read on its own. Sagar's go, January 2, 2027, 12:58 AM.
 - **Decision: keep the rules only if they earn their place.** They're training wheels for a small model. If a stronger model does as well without them, they go.
 - **Decision: the plan, journey, behaviours and results are in the public repo** (Sagar's call), under `docs/`. Anything from real notes, and account details, stays out. The test reports on real notes stay private.
+- **Result: DE2 got 30 and MC2 33 (34 by the script), against 34 for DE.** DE stays the best version, and the only one with no wrong answers (RESULTS.md, finding 9).
+
+**Proposed next, waiting for Sagar:**
+
+- [ ] Try a stronger model on the same 40 questions. The right lines now reach the model, so this is the fair moment to test it. The Mac needs free disk space first: it had 3.8 GB before the last run, and qwen3.5:4b takes 3.3 GB.
+- [ ] Remove the fact check that looks for names and numbers. Keep only "you answered and also said you don't know".
+- [ ] Stop the math code from reading dates as amounts, or remove it if the stronger model doesn't need it.
+- [ ] Make question 32 fail unless the answer picks one.
+- [ ] Settle on a number of pieces between 4 and 10.

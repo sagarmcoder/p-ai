@@ -517,3 +517,7 @@ The test uses its own database, `p_ai_eval`, so the real notes aren't touched. C
 **Claude corrected itself the same night.** It first blamed the model for the misses. Tracing each one showed that 4 of the 6 came from our own code and search.
 
 **Sagar asked: "Isn't this hardcoding again?"** Partly. A hand-written rule still spots the problem, but the model now decides the answer. Comparing and adding is still done by code, because code is better at math.
+
+**DE2 and MC2 on real notes, January 2, 2027: 30 and 33 of 40.** Sagar's question was whether a self-correction loop helps. It didn't here, mostly because the hand-written check that starts it raised false alarms. Sagar's doubt about hardcoding was right again. Claude had expected the loop to fix three questions; it fixed none of them and broke one.
+
+**So is it the model now?** More likely than before. At first the model often didn't get the right line. Now it does, and it still misses.

@@ -98,6 +98,16 @@ Source: 57 practice questions with baseline, A and B, gemma3:4b, January 1, 2027
 - **Example, 5:** "I am staying at the Harbour Inn."
 - **Guess:** the steps talk about the notes, which are written as "I".
 
+### 16. More text makes it wander
+- **Seen:** real notes, 5, 6, 9 and 36 in DE2
+- **Example:** asked one simple question, it brought in facts from an unrelated note and tried to connect them.
+- **Guess:** with 10 pieces instead of 4, most of what it reads has nothing to do with the question.
+
+### 17. A nudge can talk it out of a right answer
+- **Seen:** real notes, 18 and 24 in DE2
+- **What happened:** the first answer was right. Our check raised a false alarm, and the model switched to "I don't know". In MC2 it kept its answer on 24.
+- **Lesson:** feedback that is often wrong is worse than none.
+
 ## The real issue, and what research says
 
 P_AI matches words, but it's weak at checking that a fact belongs to who was asked. Search finds the right note, then a small model grabs the nearest fact that fits.

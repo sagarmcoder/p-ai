@@ -156,6 +156,26 @@ First test on Sagar's own 13 notes, with 40 questions (32 the notes answer, 8 th
 - **Our test hid the search problem.** "Note found" only compared titles, and long notes have many pieces. "Line found" now checks for the line itself.
 - **The made-up notes hid it too.** They're short, so the right note nearly always meant the right line.
 
+## Finding 9: more text and a second look didn't beat DE
+
+Same 40 questions on real notes, January 2, 2027. DE2 and MC2 add 10 pieces instead of 4, the bold line fix, and a second look at flagged answers.
+
+| | DE | MC | DE2 | MC2 |
+| --- | --- | --- | --- | --- |
+| Right (script) | **34** | 32 | 30 | **34** |
+| Right, after reading the answers | **34** | 33 | 30 | 33 |
+| Wrong answers (script) | **0** | 1 | 3 | 3 |
+| Said "I don't know" correctly, of 8 | **8** | **8** | 7 | 7 |
+| Exact line found, of 32 | not measured | not measured | 31 | 31 |
+| Writing time | 9.2 s | 9.1 s | 17.1 s | 16.7 s |
+
+- **Search is no longer what's failing.** For every question these two missed, the right line was in front of the model. 8 and 17 failed in all four versions. This points to the small model.
+- **More text has a price.** DE2 lost 6 and 9, which DE had right, and gave facts for 36 that don't answer it. Writing took almost twice as long.
+- **The second look ran 5 times:** it hurt 2 answers, helped 1 and left 2 scores the same. All 3 flags from the fact check were false alarms: a number from a note's name, and a month the note writes in short form. The flag for "answers and also says I don't know" came up twice and did no harm.
+- **The math code broke 31 in both.** It read the numbers in "2nd" and "1st" as amounts and said 38 instead of 45. With 4 pieces it got this right.
+- **Not separated:** 10 pieces and the bold line fix came together, so we can't say which one fixed 18.
+- **The script passed 32 in MC2 by luck.** It named both subjects and never picked one.
+
 ## Mistakes in the test itself
 
 Four of our own grading decisions were wrong, and were found by reading the answers: two good refusals marked wrong, one unfinished comparison marked right, and one unfair question, now removed.
