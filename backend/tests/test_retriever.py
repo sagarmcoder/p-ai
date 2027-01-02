@@ -33,7 +33,8 @@ def db():
         conn.execute(text("CREATE EXTENSION IF NOT EXISTS vector"))
         conn.execute(text("CREATE SCHEMA retriever_test"))
         conn.execute(text("SET LOCAL search_path TO retriever_test, public"))
-        Base.metadata.create_all(conn)
+        # checkfirst=False: otherwise tables already in public count as existing and get used.
+        Base.metadata.create_all(conn, checkfirst=False)
         with Session(bind=conn) as session:
             yield session
         tx.rollback()
