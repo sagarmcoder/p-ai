@@ -148,6 +148,7 @@ python evals/run.py --locked        # 26 questions kept aside to check for overf
 | C | B, plus five steps before each answer, including a check that the notes really answer it |
 | EX | B, plus four solved examples in the prompt |
 | M | B, with three loose rules instead of the full reading guide |
+| MC | M, plus the two jobs done by code in DE |
 | Q | B, with a newer chat model (`ollama pull qwen3.5:4b`, 3.3 GB) |
 | DE | B, plus two jobs done by code: checking that a fact is about who or what was asked, and comparing or adding numbers |
 

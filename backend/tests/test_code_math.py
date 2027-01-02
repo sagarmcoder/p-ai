@@ -61,3 +61,12 @@ def test_a_total():
     answer, _ = solve("How much do my phone and internet cost together?",
                       reply(("Phone", "45 a month", "45", 1), ("Internet", "70 a month", "70", 1)), notes)
     assert answer.startswith("The total is 115.")
+
+
+def test_the_same_bill_in_two_notes_counts_once():
+    notes = [("Phone plan", "Phone plan\n45 a month", 0), ("Internet", "Internet\n70 a month", 0),
+             ("Budget", "Budget\nPhone 45", 0)]
+    answer, _ = solve("How much do my phone and internet cost together?",
+                      reply(("Phone plan", "45 a month", "45", 1), ("Internet", "70 a month", "70", 1),
+                            ("Budget - Phone", "Phone 45", "45", 1)), notes)
+    assert answer.startswith("The total is 115.")

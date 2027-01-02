@@ -98,7 +98,7 @@ def solve(question: str, raw: str, passages: list[tuple[str, str, int]]) -> tupl
     except (TypeError, ValueError, KeyError, AttributeError):
         return None, "Math: the model didn't return a usable list"
 
-    rows, notes = [], []
+    rows, notes, seen = [], [], []
     per_piece = re.search(r"\b(per|each|apiece)\b", question.lower())
     for item in items:
         value, source = _value(item["value"]), _source(item, passages)
@@ -106,6 +106,12 @@ def solve(question: str, raw: str, passages: list[tuple[str, str, int]]) -> tupl
             notes.append(f"Math: left out {item['name']} ({item['value']}), not found in the notes")
             continue
         type_, size = value
+        # The same bill can be in two notes. Count it once.
+        words = _set(item["name"]) - COMMON - NOT_NAMES
+        if kind == "total" and any(size == s and words & w for s, w in seen):
+            notes.append(f"Math: {item['name']} ({item['value']}) is already counted")
+            continue
+        seen.append((size, words))
         each = f"{item['name']}: {item['value']}"
         # Only divide by a count that the line really gives, such as the 3 in "3 pack 18".
         if per_piece and type_ == "number" and item["count"] > 1:
@@ -116,9 +122,10 @@ def solve(question: str, raw: str, passages: list[tuple[str, str, int]]) -> tupl
             each += f", so {_show(size[0])} each"
         rows.append({"name": item["name"], "type": type_, "size": size, "each": each,
                      "label": f"{source[0]} [{source[1]}]"})
+    skipped = sum(n.endswith("already counted") for n in notes)
     notes += [f"Math: {r['each']}, from {r['label']}" for r in rows]
     how = "\n".join(notes)
-    if len(rows) < 2 or len(rows) < len(items) or len({r["type"] for r in rows}) > 1:
+    if len(rows) < 2 or len(rows) + skipped < len(items) or len({r["type"] for r in rows}) > 1:
         return None, how + "\nMath: not enough to work with"
 
     facts = "; ".join(f"{r['each']} ({r['label']})" for r in rows)

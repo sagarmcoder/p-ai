@@ -66,6 +66,11 @@ VERSIONS = {
         "about": "Like B, but with three loose rules instead of the full legend",
         "settings": {"SNIPPET_MAX_CHARS": 0, "NOTES_LEGEND": True, "SHORT_LEGEND": True},
     },
+    "MC": {
+        "about": "M plus the code from DE: it checks whose fact it is, and does the math",
+        "settings": {"SNIPPET_MAX_CHARS": 0, "NOTES_LEGEND": True, "SHORT_LEGEND": True,
+                     "FACT_CHECK": True, "CODE_MATH": True},
+    },
     "Q": {
         "about": "B with a newer model, qwen3.5:4b, and no checks by code",
         "settings": {"SNIPPET_MAX_CHARS": 0, "NOTES_LEGEND": True,
