@@ -36,7 +36,7 @@ def chunks(title: str, text: str) -> list[str]:
     """
     # Exported notes can have spaces inside blank lines, which would hide the break.
     lines = [line.rstrip() for line in text.replace("\r\n", "\n").split("\n")]
-    title, result, subtitle = title.strip(), [], ""
+    title, result, titles = title.strip(), [], []
 
     for thought in re.split(r"\n{3,}", "\n".join(lines).strip()):
         body = thought.strip().split("\n")
@@ -45,10 +45,14 @@ def chunks(title: str, text: str) -> list[str]:
             line = body.pop(0)
             match = HEADING.fullmatch(line) or BOLD_LINE.fullmatch(line)
             if match and match[1].strip(" :*") != title:
-                subtitle = match[1].strip(" :*")
+                titles.append(match[1].strip(" :*"))
         if not body:
-            continue  # only a title, so it labels the next thought
-        label = f"{title} > {subtitle}" if subtitle else title
-        result += [f"{label}\n{part}" for part in chunker.safe_chunks("\n".join(body))]
-        subtitle = ""
+            continue  # only titles, so they belong to the next thought
+        # Only the nearest title is the label. Lines above it may be bold facts, so they stay as text.
+        label = f"{title} > {titles[-1]}" if titles else title
+        content = "\n".join(titles[:-1] + body)
+        result += [f"{label}\n{part}" for part in chunker.safe_chunks(content)]
+        titles = []
+    if titles:  # bold lines at the very end, with nothing under them
+        result.append("\n".join([title] + titles))
     return result

@@ -76,6 +76,16 @@ VERSIONS = {
         "settings": {"SNIPPET_MAX_CHARS": 0, "NOTES_LEGEND": True, "SHORT_LEGEND": True,
                      "FACT_CHECK": True, "CODE_MATH": True},
     },
+    "DE2": {
+        "about": "DE with 10 pieces of notes instead of 4, and the model decides when a check complains",
+        "settings": {"SNIPPET_MAX_CHARS": 0, "NOTES_LEGEND": True, "CODE_MATH": True,
+                     "SECOND_LOOK": True, "TOP_K": 10},
+    },
+    "MC2": {
+        "about": "MC with 10 pieces of notes instead of 4, and the model decides when a check complains",
+        "settings": {"SNIPPET_MAX_CHARS": 0, "NOTES_LEGEND": True, "SHORT_LEGEND": True,
+                     "CODE_MATH": True, "SECOND_LOOK": True, "TOP_K": 10},
+    },
     "Q": {
         "about": "B with a newer model, qwen3.5:4b, and no checks by code",
         "settings": {"SNIPPET_MAX_CHARS": 0, "NOTES_LEGEND": True,
@@ -84,7 +94,7 @@ VERSIONS = {
 }
 # Switched off unless a version turns them on.
 SWITCHES_OFF = {"ANSWER_STEPS": False, "FACT_CHECK": False, "CODE_MATH": False,
-                "ANSWER_EXAMPLES": False, "SHORT_LEGEND": False}
+                "ANSWER_EXAMPLES": False, "SECOND_LOOK": False, "TOP_K": 4, "SHORT_LEGEND": False}
 
 
 # ---------- Setup ----------
@@ -186,6 +196,19 @@ def judge(item: dict, answer: str) -> str:
     return "correct" if has_facts and not backwards else "wrong"
 
 
+def plain(text: str) -> str:
+    """Only the letters and numbers, without links, so a quote matches whatever its formatting."""
+    text = re.sub(r"\]\([^)]*\)|https?://\S+", " ", text.lower())
+    return " ".join(re.findall(r"[^\W_]+", text))
+
+
+def line_found(item: dict, snippets: list[dict]) -> bool:
+    """Did the model get the lines that prove the answer, not just the right note?"""
+    texts = [f" {plain(s['text'])} " for s in snippets]
+    return all(any(f" {plain(part)} " in t for t in texts)
+               for quote in item["proof"] for part in quote.split(" / ") if plain(part))
+
+
 def grade(item: dict, answer: str, snippets: list[dict]) -> dict:
     """Judge the search, the answer and the source of one question."""
     notes, titles = item["notes"], [s["title"].strip() for s in snippets]
@@ -199,6 +222,7 @@ def grade(item: dict, answer: str, snippets: list[dict]) -> dict:
     return {
         "outcome": judge(item, answer),
         "found": all(n in titles for n in notes) if notes else None,
+        "line": line_found(item, snippets) if notes else None,
         "first": titles[:1] != [] and titles[0] in notes if notes else None,
         "source": clear if notes else None,
     }
@@ -213,6 +237,9 @@ def totals(results: list[dict]) -> dict:
         "Accuracy": f"{right}/{len(results)} ({right / len(results):.0%})",
         "Points": f"{right - wrong}/{len(results)}",
         "Note found": f"{count(has, 'found')}/{len(has)}",
+        # Runs saved before this was measured show a dash.
+        "Line found": f"{sum(bool(r['line']) for r in has)}/{len(has)}"
+                      if all(r.get("line") is not None for r in has) else "-",
         "Ranked first": f"{count(has, 'first')}/{len(has)}",
         "Answered": f"{count(has, 'outcome', 'correct')}/{len(has)}",
         "Said don't know": f"{count(none, 'outcome', 'correct')}/{len(none)}",
@@ -300,12 +327,12 @@ def write_report(path: Path, title: str, scores: dict, results: list[dict], diff
     if diff:
         lines += ["", "## Changed from the version before", ""] + [f"- {d}" for d in diff]
     lines += ["", "## Every question", "",
-              "| # | Result | Question | Ground truth | P_AI's answer | Proof | Kind | Note found | Ranked first |",
-              "| --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
+              "| # | Result | Question | Ground truth | P_AI's answer | Proof | Kind | Note found | Line found | Ranked first |",
+              "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
     for r in results:
         lines.append(
             f"| {r['id']} | **{MARK[r['outcome']]}** | {cell(r['question'])} | {cell(r['truth'])} "
-            f"| {cell(r['answer'])} | {cell(proof(r))} | {r['kind']} | {yes[r['found']]} | {yes[r['first']]} |"
+            f"| {cell(r['answer'])} | {cell(proof(r))} | {r['kind']} | {yes[r['found']]} | {yes[r.get('line')]} | {yes[r['first']]} |"
         )
     worked = [r for r in results if r.get("steps")]
     if worked:
@@ -318,6 +345,7 @@ def write_report(path: Path, title: str, scores: dict, results: list[dict], diff
 
 def add_history(now: datetime, label: str, name: str, models: str, scores: dict,
                 set_version=SET_VERSION) -> None:
+    scores = {k: v for k, v in scores.items() if k != "Line found"}  # older rows don't have it
     row = [f"{now:%Y-%m-%d %H:%M}", cell(label), code_version(), f"{name} v{set_version}",
            models, *scores.values()]
     new = not HISTORY.exists()

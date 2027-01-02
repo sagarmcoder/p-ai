@@ -19,7 +19,7 @@ def _trim(txt: str) -> str:
 
 class QueryIn(BaseModel):
     question: str = Field(..., min_length=2)
-    top_k: int = Field(4, ge=1, le=20)
+    top_k: int | None = Field(None, ge=1, le=20)  # TOP_K in the settings when left out
 
 class Snippet(BaseModel):
     title: str
@@ -51,7 +51,7 @@ def query(payload: QueryIn, db: Session = Depends(get_db)):
     qvec = q_vecs[0]
 
     # 2) Retrieve top-k chunks
-    snippets = _fetch_top_chunks(db, qvec, payload.top_k)
+    snippets = _fetch_top_chunks(db, qvec, payload.top_k or settings.TOP_K)
     if not snippets:
         return QueryOut(
             answer="I don’t have any embedded content yet to answer. Try ingesting a PDF first.",

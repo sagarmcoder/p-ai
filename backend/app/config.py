@@ -24,6 +24,10 @@ class Settings(BaseSettings):
     LOCAL_THINK: bool | None = None
     # Longest piece of a chunk the chat model sees. 0 means the whole chunk.
     SNIPPET_MAX_CHARS: int = 700
+    # How many pieces of the notes the chat model gets.
+    TOP_K: int = 4
+    # How much the local chat model can read at once, in tokens. Ollama silently cuts the rest.
+    LOCAL_CONTEXT: int = 8192
     # Read notes by their layout: blank lines, titles, arrows, bold.
     NOTES_LEGEND: bool = False
     # With NOTES_LEGEND on, use the short, loose reading guide instead of the full one.
@@ -34,6 +38,8 @@ class Settings(BaseSettings):
     ANSWER_STEPS: bool = False
     # Check with code that an answer's facts are about who or what was asked.
     FACT_CHECK: bool = False
+    # When something looks off, let the model look again and decide, instead of dropping its answer.
+    SECOND_LOOK: bool = False
     # Let code do comparisons and totals. The model only finds the numbers.
     CODE_MATH: bool = False
     USE_PYMUPDF: bool = True

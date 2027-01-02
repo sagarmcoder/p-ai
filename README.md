@@ -152,11 +152,13 @@ python evals/run.py --locked        # 26 questions kept aside to check for overf
 | MC | M, plus the two jobs done by code in DE |
 | Q | B, with a newer chat model (`ollama pull qwen3.5:4b`, 3.3 GB) |
 | DE | B, plus two jobs done by code: checking that a fact is about who or what was asked, and comparing or adding numbers |
+| DE2, MC2 | DE and MC, but the model reads 10 pieces of the notes instead of 4, and when a check complains the model looks again and decides |
 
 The app runs as `baseline` by default. To use B, set `SNIPPET_MAX_CHARS=0` and `NOTES_LEGEND=true`
 in `.env`, then sync again. For C, also set `ANSWER_STEPS=true`. For DE, set
 `FACT_CHECK=true` and `CODE_MATH=true` instead. For EX, set
-`ANSWER_EXAMPLES=true`. For M, set `SHORT_LEGEND=true`. For Q, set `LOCAL_CHAT_MODEL=qwen3.5:4b` and `LOCAL_THINK=false`.
+`ANSWER_EXAMPLES=true`. For M, set `SHORT_LEGEND=true`. For DE2 or MC2, set
+`SECOND_LOOK=true` and `TOP_K=10`, with `FACT_CHECK` off. For Q, set `LOCAL_CHAT_MODEL=qwen3.5:4b` and `LOCAL_THINK=false`.
 
 To see why an answer came out the way it did, run `python evals/explain.py 49 --version B`. It asks the
 same question again with one piece of the notes removed each time.

@@ -2,7 +2,7 @@
 import pytest
 
 from evals.questions import LOCKED, PRACTICE
-from evals.run import grade
+from evals.run import grade, line_found
 
 ITEMS = {i["id"]: i for i in PRACTICE + LOCKED}
 
@@ -43,3 +43,10 @@ ITEMS = {i["id"]: i for i in PRACTICE + LOCKED}
 ])
 def test_grade(id, answer, outcome):
     assert grade(ITEMS[id], answer, [])["outcome"] == outcome
+
+
+def test_line_found_needs_the_line_and_not_only_the_note():
+    item = {"proof": ["1 Final - 50% / AI not allowed"]}
+    both = [{"text": "course\n**1 Final - 50%**"}, {"text": "- [AI](http://x.y/z) *not* allowed"}]
+    assert line_found(item, both)
+    assert not line_found(item, both[:1])

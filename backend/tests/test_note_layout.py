@@ -29,3 +29,11 @@ def test_bold_inside_a_sentence_is_kept_as_text():
 
 def test_empty_note_has_no_chunks():
     assert note_layout.chunks("empty", "# empty\n\n") == []
+
+
+def test_bold_lines_in_a_row_are_all_kept():
+    text = "**No phones in class**\n**Grading**\n1 essay - 40%\n\n\n**Ends May 3**"
+    assert note_layout.chunks("art", text) == [
+        "art > Grading\nNo phones in class\n1 essay - 40%",
+        "art\nEnds May 3",
+    ]
