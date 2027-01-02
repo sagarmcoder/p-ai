@@ -651,3 +651,15 @@ There are two separate questions: where do we cut, and what do we search? We use
 So the number of pieces is the only difference between them, and it goes both ways: 10 found more of the right lines and also more unrelated text. Sagar is right that there's no clear winner yet: 35 against 33 is two questions.
 
 **Sagar's decision, January 2, 2027:** only M and M2 continue, and those two get settled before any chunking change. Layout wasn't used in any test so far.
+
+### Did the tests so far use Layout or Line search?
+
+**Short answer:** "No. Every test so far used Today's cutting."
+
+**"Today's cutting" is the official name, chosen by Sagar,** for how notes are cut now: split at two or more blank lines, with long pieces cut at about 1,200 characters. Since M, M2, DE2 and MC2, bold lines in a row are also all kept.
+
+### Is chunking about overfitting?
+
+**Short answer:** "Not by itself. It's about giving each piece one clear topic, so its embedding stands for something. It can still overfit if we choose the cutting by what fixes our own test questions."
+
+**Plan being discussed, not agreed yet:** run M and M2 with Today's cutting, then Layout, then Layout plus Line search, on both the 40 real questions and the 30 mixed ones. All code is finished and locked before the batch starts. A change stays only if it helps on both sets without adding wrong answers. A gap of one or two questions counts as a tie.
