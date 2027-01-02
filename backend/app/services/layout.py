@@ -14,11 +14,16 @@ FENCE = re.compile(r"\s*(```|~~~)")
 SENTENCE_END = re.compile(r"(?<=[.!?])\s+")
 
 
+def lines_with_words(text: str) -> list[str]:
+    return [line for line in text.split("\n") if re.search(r"\w", line)]
+
+
 @dataclass
 class Piece:
     label: str  # the note's title, and a heading if there is one. Search uses this
     body: str  # the writer's own words, unchanged
     intro: str = ""  # what the model reads above the body, when it differs from the label
+    starts_topic: bool = True  # False when a long topic was cut and this piece carries it on
 
     @property
     def for_search(self) -> str:
@@ -31,8 +36,8 @@ class Piece:
     @property
     def lines_for_search(self) -> list[str]:
         """Each line on its own, with the label, so a short fact still says what it's about."""
-        lines = [line for line in self.body.split("\n") if re.search(r"\w", line)]
-        return [f"{self.label}\n{line.strip()}" for line in lines] or [self.for_search]
+        return [f"{self.label}\n{line.strip()}"
+                for line in lines_with_words(self.body)] or [self.for_search]
 
 
 class Plain(Piece):
@@ -82,7 +87,8 @@ def full(title: str, text: str, limit: int = chunker.TARGET) -> list[Piece]:
             heading = " > ".join(hints)
             label = f"{title} > {heading}" if heading else title
             intro = f"{title} (found under this heading: {heading})" if heading else ""
-            pieces.extend(Piece(label, body, intro) for body in _fit(topic, limit))
+            pieces.extend(Piece(label, body, intro, starts_topic=i == 0)
+                          for i, body in enumerate(_fit(topic, limit)))
 
     def drop_hints():
         # A heading with nothing under it may be a note in itself, so it is kept as text.

@@ -738,3 +738,22 @@ Each has its own switch, and each adds one thing to the set before: `M.basic`, `
 | A long topic with several equally big gaps | Cut at the one nearest the middle |
 
 **Worth knowing before reading the scores:** Basic Layout only differs from Today's cutting where a note has divider lines. Few of the test notes do, so sets 1 and 2 may come out almost the same. That would say something about these notes, not that dividers don't matter.
+
+### Linked pieces becomes two sets, so there are six
+
+January 2, 2027. Sagar found the closest lines the safest, because many of their headings don't describe what's under them: "I end up writing different things about the notes at the end." They also wanted to see whether fading makes sense at all. So both are tested, and neither shows a neighbour's heading:
+
+- **Set 5, Closest lines:** set 4 plus the 3 closest lines from the piece just above and the piece just below.
+- **Set 6, Fading text:** set 5 plus 1 line from the pieces two steps away, then nothing.
+
+Links stay inside one note. A neighbour across a divider, a big gap or a title is marked "a separate topic nearby". No line is shown twice. Every piece knows its place in its note, like a node in a linked list.
+
+**Titles in Line search stay,** even though some don't fit what's under them, because the line's own words are searched too. Set 3 will show if notes with odd titles get worse.
+
+**Saved for a better model (Sagar's idea):** let the model follow the chain itself, asking for the next piece until the answer is complete. That's how a person reads. It needs several calls per question and a model that knows when to stop. Order for later: first the better model on the winning setup, then this idea, so we know which one helped.
+
+### Sagar said go
+
+M's six sets run first, then M2's six sets right after, on Sagar's Mac. Sagar reads M's answers while M2 runs. The code is locked until both are done. A trial run on made-up notes caught a crash in sets 5 and 6 before locking, and it's fixed.
+
+**Checked before the run:** M2 with neighbours sends the model about twice as much text as M with neighbours. On the made-up notes it fits the model's reading limit. Real notes have longer lines, so this is worth checking if M2's answers look cut off.

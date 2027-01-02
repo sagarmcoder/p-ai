@@ -14,13 +14,14 @@ def top_k_by_vector(db: Session, query_vec: List[float], top_k: int = 4,
     """
     Returns the top_k chunks nearest to query_vec (L2), closest first.
     With by_line, a chunk is as close as its closest line, so it never takes two places.
-    Each item is a dict: {seq, title, text, distance}
+    Each item is a dict: {document_id, seq, title, text, distance}
     """
     vec_lit = _to_pgvector_literal(query_vec)
 
     table = "line_embeddings" if by_line else "embeddings"
     sql = text(f"""
         SELECT
+            c.document_id                         AS document_id,
             c.seq                                 AS seq,
             d.title                               AS title,
             c.text                                AS text,
@@ -35,7 +36,4 @@ def top_k_by_vector(db: Session, query_vec: List[float], top_k: int = 4,
 
     rows = db.execute(sql, {"query_vec": vec_lit, "top_k": top_k}).mappings().all()
 
-    return [
-        {"seq": r["seq"], "title": r["title"], "text": r["text"], "distance": r["distance"]}
-        for r in rows
-    ]
+    return [dict(r) for r in rows]

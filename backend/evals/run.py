@@ -101,6 +101,10 @@ CHUNKING_STEPS = {
     "basic": ("basic Layout: also cut at divider lines", {"CHUNKING": "basic"}),
     "line": ("basic Layout and Line search", {"CHUNKING": "basic", "LINE_SEARCH": True}),
     "full": ("full Layout and Line search", {"CHUNKING": "full", "LINE_SEARCH": True}),
+    "closest": ("full Layout, Line search and the 3 closest lines above and below each piece",
+                {"CHUNKING": "full", "LINE_SEARCH": True, "LINKED_PIECES": "closest"}),
+    "fading": ("the same, plus 1 line from two pieces away",
+               {"CHUNKING": "full", "LINE_SEARCH": True, "LINKED_PIECES": "fading"}),
 }
 for _name in ("M", "M2"):
     for _step, (_about, _settings) in CHUNKING_STEPS.items():
@@ -111,7 +115,8 @@ for _name in ("M", "M2"):
 # Switched off unless a version turns them on.
 SWITCHES_OFF = {"ANSWER_STEPS": False, "FACT_CHECK": False, "CODE_MATH": False,
                 "ANSWER_EXAMPLES": False, "SECOND_LOOK": False, "TOP_K": 4,
-                "CHUNKING": "today", "LINE_SEARCH": False, "SHORT_LEGEND": False}
+                "CHUNKING": "today", "LINE_SEARCH": False, "LINKED_PIECES": "none",
+                "SHORT_LEGEND": False}
 
 
 # ---------- Setup ----------
@@ -269,6 +274,14 @@ def totals(results: list[dict]) -> dict:
 
 # ---------- Reports ----------
 
+def write_live(path: Path, place: str, result: dict) -> None:
+    """Add one answer to a file that can be followed while the test runs."""
+    with path.expanduser().open("a", encoding="utf-8") as file:
+        file.write(f"\n[{place}]  {MARK[result['outcome']]}  {result['answer_s']:.1f}s\n"
+                   f"Question: {result['question']}\nRight:    {result['truth']}\n"
+                   f"P_AI:     {' '.join(result['answer'].split())}\n")
+
+
 MARK = {"correct": "PASS", "missed": "MISS", "wrong": "WRONG", "error": "ERROR"}
 
 
@@ -402,6 +415,7 @@ def main() -> None:
     parser.add_argument("--questions", default=mine.QUESTIONS.name,
                         help="with --mine, which file in P_AI-test to use")
     parser.add_argument("--seed", type=int, help="with --mine, rearrange copies of your notes")
+    parser.add_argument("--live", type=Path, help="also write each answer to this file as it comes")
     args = parser.parse_args()
     if args.hard + args.locked + args.mixed + args.mine > 1:
         parser.error("choose only one of --hard, --mixed, --mine and --locked")
@@ -451,6 +465,8 @@ def main() -> None:
         for number, item in enumerate(questions, 1):
             result = ask(client, answer_times, item)
             results.append(result)
+            if args.live and not args.locked:
+                write_live(args.live, f"{version} on {name}, {number} of {len(questions)}", result)
             if args.locked:
                 print(f"{number}/{len(questions)} done", flush=True)
                 continue

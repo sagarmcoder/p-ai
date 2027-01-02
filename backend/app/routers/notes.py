@@ -41,7 +41,8 @@ def sync_notes(db: Session = Depends(get_db)):
         indexed = [p.lines_for_search if settings.LINE_SEARCH else [p.for_search] for p in found]
         vectors = iter(embeddings.embed_texts([t for texts in indexed for t in texts]))
         for seq, (piece, texts) in enumerate(zip(found, indexed)):
-            chunk = Chunk(seq=seq, text=piece.for_model)
+            chunk = Chunk(seq=seq, text=piece.for_model,
+                          meta_json={"starts_topic": piece.starts_topic})
             if settings.LINE_SEARCH:
                 chunk.lines = [LineEmbedding(vector=next(vectors)) for _ in texts]
             else:

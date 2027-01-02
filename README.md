@@ -163,8 +163,9 @@ in `.env`, then sync again. For C, also set `ANSWER_STEPS=true`. For DE, set
 
 `CHUNKING` sets how notes are cut: `today`, `basic` (also at divider lines of any repeated symbol) or `full`
 (also bold titles, headings as hints, and long topics at their gaps). `LINE_SEARCH=true` searches every line and
-gives the model the piece it sits in. Sync again after changing either. To test them, run
-`python evals/run.py --versions M M.basic M.line M.full`. Each adds one step to the one before, and M2 has the same.
+gives the model the piece it sits in. Sync again after changing either. `LINKED_PIECES` also shows the lines around
+each found piece: `closest` (3 above and below) or `fading` (also 1 line from two pieces away). To test them, run
+`python evals/run.py --versions M M.basic M.line M.full M.closest M.fading`. Each adds one step to the one before, and M2 has the same.
 
 To see why an answer came out the way it did, run `python evals/explain.py 49 --version B`. It asks the
 same question again with one piece of the notes removed each time.

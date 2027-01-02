@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 
 from ..config import settings
 from ..db import get_db
-from ..services import answering, embeddings
+from ..services import answering, embeddings, links
 from ..services import retriever  # <-- import the module above
 
 router = APIRouter()
@@ -38,6 +38,8 @@ def _fetch_top_chunks(db: Session, query_vec: List[float], top_k: int) -> List[S
     Returns a list of Snippet models (title, seq, text) chosen by nearest L2 distance.
     """
     rows = retriever.top_k_by_vector(db, query_vec, top_k, by_line=settings.LINE_SEARCH)
+    if settings.LINKED_PIECES != "none":
+        rows = links.with_neighbours(db, rows, settings.LINKED_PIECES)
     return [Snippet(title=r["title"], seq=r["seq"], text=_trim(r["text"])) for r in rows]
 
 # ------------ Routes ------------

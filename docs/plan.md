@@ -411,7 +411,9 @@ The question costs assume 1,500 tokens in and 500 out each.
 - **Keep a change only if** it helps on both sets and adds no wrong answers. One or two questions is a tie, and the simpler version wins a tie.
 - [x] Sagar decides the Line search choices: search each line with its title and heading, read its piece, count different pieces.
 - [x] Write Basic Layout, Line search and Full Layout, each with its own switch, and check them on made-up notes.
-- [ ] Sagar decides how Linked pieces fades with distance.
-- [ ] Write Linked pieces, check it the same way, then lock the code.
-- [ ] Run M on the Mac. M2 runs later, when Sagar is away from it.
+- [x] Sagar decides how Linked pieces fades: both ways are tested, as sets 5 (closest lines) and 6 (fading text).
+- [x] Write both, check them the same way, then lock the code.
+- [ ] Run M's six sets on the Mac, then M2's right after (Sagar said go, January 2, 2027).
+- [ ] Sagar reads the answers side by side and picks.
+- [ ] Later: a better model on the winning setup, then let it ask for the next piece itself.
 - [ ] After the batch: reword "never both" as what to do, and measure it alone.

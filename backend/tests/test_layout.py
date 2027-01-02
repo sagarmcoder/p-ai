@@ -95,3 +95,9 @@ def test_no_words_are_lost_in_any_test_note(cut):
 def test_each_line_is_searched_with_its_label():
     piece = full("art class", "# Rules\n1 essay - 40%\n\n| --- |\nno phones")[0]
     assert piece.lines_for_search == ["art class > Rules\n1 essay - 40%", "art class > Rules\nno phones"]
+
+
+def test_a_piece_knows_if_it_carries_on_a_long_topic():
+    pieces = full("log", "\n".join(["some words here"] * 12) + "\n\n\nnew topic", limit=100)
+    assert [p.starts_topic for p in pieces] == [True] + [False] * (len(pieces) - 2) + [True]
+    assert len(pieces) > 2

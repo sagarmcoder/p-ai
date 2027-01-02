@@ -29,6 +29,9 @@ class Settings(BaseSettings):
     CHUNKING: str = "today"
     # Search every line, then give the model the piece that the line sits in. Sync again too.
     LINE_SEARCH: bool = False
+    # Show the lines around each found piece: "none", "closest" (3 above and below) or "fading"
+    # (also 1 line from two pieces away). Made for CHUNKING "full".
+    LINKED_PIECES: str = "none"
     # How many pieces of the notes the chat model gets.
     TOP_K: int = 4
     # How much the local chat model can read at once, in tokens. Ollama silently cuts the rest.
