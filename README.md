@@ -161,6 +161,9 @@ in `.env`, then sync again. For C, also set `ANSWER_STEPS=true`. For DE, set
 `ANSWER_EXAMPLES=true`. For M, set `SHORT_LEGEND=true`. For DE2 or MC2, set
 `SECOND_LOOK=true` and `TOP_K=10`, with `FACT_CHECK` off. For Q, set `LOCAL_CHAT_MODEL=qwen3.5:4b` and `LOCAL_THINK=false`.
 
+`LAYOUT_CHUNKS=true` cuts notes at dividers (any repeated symbol), headings and blank lines. It isn't part of a
+version yet. `/notes/sync` also reports how many sections were cut only because they were too long.
+
 To see why an answer came out the way it did, run `python evals/explain.py 49 --version B`. It asks the
 same question again with one piece of the notes removed each time.
 

@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 from ..config import settings
 from ..db import get_db
 from ..models import Chunk, Document, Embedding
-from ..services import chunker, embeddings, note_layout
+from ..services import chunker, embeddings, layout_chunks, note_layout
 
 router = APIRouter()
 
@@ -17,10 +17,13 @@ def sync_notes(db: Session = Depends(get_db)):
     if not folder.is_dir():
         raise HTTPException(404, f"Notes folder not found: {folder}")
 
-    notes = 0
+    notes = pieces = cut_by_size = 0
     for path in sorted(folder.rglob("*.md")):
         text = path.read_text(encoding="utf-8")
-        if settings.NOTES_LEGEND:
+        if settings.LAYOUT_CHUNKS:
+            chunks, long_sections = layout_chunks.chunks(path.stem, text)
+            cut_by_size += long_sections
+        elif settings.NOTES_LEGEND:
             chunks = note_layout.chunks(path.stem, text)
         else:
             chunks = list(chunker.safe_chunks(text))
@@ -36,6 +39,7 @@ def sync_notes(db: Session = Depends(get_db)):
             doc.chunks.append(Chunk(seq=seq, text=text, embedding=Embedding(vector=vector)))
         db.add(doc)
         notes += 1
+        pieces += len(chunks)
 
     db.commit()
-    return {"notes": notes}
+    return {"notes": notes, "pieces": pieces, "cut_by_size": cut_by_size}
