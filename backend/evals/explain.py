@@ -14,7 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from evals.mixed import MIXED  # noqa: E402
 from evals.questions import LOCKED, PRACTICE  # noqa: E402
-from evals.run import MARK, SWITCHES_OFF, VERSIONS, judge, load_notes, start_app  # noqa: E402
+from evals.run import HERE, MARK, SWITCHES_OFF, VERSIONS, judge, load_notes, start_app  # noqa: E402
 
 
 def without_title(passage: tuple) -> tuple:
@@ -38,7 +38,7 @@ def main() -> None:
 
     for key, value in {**SWITCHES_OFF, **VERSIONS[args.version]["settings"]}.items():
         setattr(settings, key, value)
-    load_notes(client, engine, item in MIXED)
+    load_notes(client, engine, (HERE / "notes", HERE / "notes_mixed") if item in MIXED else (HERE / "notes",))
 
     found = client.post("/query/search", json={"query": item["question"]}).json()
     passages = [(s["title"], s["text"], s["seq"]) for s in found]

@@ -161,6 +161,10 @@ in `.env`, then sync again. For C, also set `ANSWER_STEPS=true`. For DE, set
 To see why an answer came out the way it did, run `python evals/explain.py 49 --version B`. It asks the
 same question again with one piece of the notes removed each time.
 
+To test on your own notes, run `python evals/mine.py`. Your local model drafts questions for you to check,
+then `python evals/run.py --mine` scores them. Add `--seed 7` to rearrange copies of the notes first. All of
+this stays in `~/Documents/P_AI-test`, outside the repository.
+
 Results go to `evals/results/latest-compare.md`, and each run adds its scores to `evals/HISTORY.md`.
 
 ## Tests

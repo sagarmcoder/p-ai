@@ -5,6 +5,7 @@ Run from the backend folder:
   python evals/run.py --versions C         only version C, compared with your saved runs
   python evals/run.py --hard --versions DE  a quick look at the questions that went wrong before
   python evals/run.py --mixed --versions MC  30 questions on very different kinds of notes
+  python evals/run.py --mine --versions MC  your own notes and questions, see evals/mine.py
   python evals/run.py --locked             the locked questions, totals only
 
 Each version is a set of switches in VERSIONS below. Changing one thing at a time and measuring
@@ -12,7 +13,8 @@ it is called an ablation study. To try a new idea, add a version; keep the old o
 
 It writes results/latest-compare.md (every version side by side with the ground truth),
 results/latest-<version>.md (one version in detail), and one line per version in HISTORY.md.
-It uses its own database (p_ai_eval), so your real notes are never touched.
+It uses its own database (p_ai_eval), so the one you use every day is never touched. With --mine,
+everything is written outside the repository, and only question numbers are printed.
 """
 import argparse
 import json
@@ -31,6 +33,7 @@ warnings.filterwarnings("ignore")
 from sqlalchemy import create_engine, text  # noqa: E402
 from sqlalchemy.engine import make_url  # noqa: E402
 
+from evals import mine  # noqa: E402
 from evals.mixed import MIXED  # noqa: E402
 from evals.questions import HARD, LOCKED, PRACTICE, SET_VERSION  # noqa: E402
 
@@ -111,14 +114,14 @@ def start_app():
     return TestClient(app, raise_server_exceptions=False), engine
 
 
-def load_notes(client, engine, mixed: bool = False) -> None:
-    """Start from empty and load the made-up notes the way the current version reads them."""
+def load_notes(client, engine, folders: tuple = (HERE / "notes",)) -> None:
+    """Start from empty and load these notes the way the current version reads them."""
     from app.config import settings
 
     with engine.begin() as conn:
         conn.execute(text("DELETE FROM documents"))
-    for folder in ["notes", "notes_mixed"] if mixed else ["notes"]:
-        settings.NOTES_DIR = str(HERE / folder)
+    for folder in folders:
+        settings.NOTES_DIR = str(folder)
         if client.post("/notes/sync").status_code != 200:
             raise SystemExit("Loading the notes failed. Are Ollama and the database running?")
 
@@ -225,12 +228,13 @@ def totals(results: list[dict]) -> dict:
 MARK = {"correct": "PASS", "missed": "MISS", "wrong": "WRONG", "error": "ERROR"}
 
 
-def saved_run(name: str, version: str, questions: list[dict]) -> dict | None:
+def saved_run(name: str, version: str, questions: list[dict],
+              set_version=SET_VERSION) -> dict | None:
     """The newest saved run of a version, graded again with today's rules."""
     for path in sorted(RESULTS.glob(f"{name}-{version}-*.json"), reverse=True):
         run = json.loads(path.read_text(encoding="utf-8"))
         answers = {r["id"]: r for r in run["results"]}
-        if run["set_version"] != SET_VERSION or not all(q["id"] in answers for q in questions):
+        if run["set_version"] != set_version or not all(q["id"] in answers for q in questions):
             continue
         results = []
         for item in questions:
@@ -312,10 +316,15 @@ def write_report(path: Path, title: str, scores: dict, results: list[dict], diff
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
-def add_history(now: datetime, label: str, name: str, models: str, scores: dict) -> None:
-    row = [f"{now:%Y-%m-%d %H:%M}", cell(label), code_version(), f"{name} v{SET_VERSION}",
+def add_history(now: datetime, label: str, name: str, models: str, scores: dict,
+                set_version=SET_VERSION) -> None:
+    row = [f"{now:%Y-%m-%d %H:%M}", cell(label), code_version(), f"{name} v{set_version}",
            models, *scores.values()]
+    new = not HISTORY.exists()
     with HISTORY.open("a", encoding="utf-8") as file:
+        if new:
+            file.write("| When | Version | Commit | Questions | Models | " + " | ".join(scores) + " |\n")
+            file.write("|" + " --- |" * len(row) + "\n")
         file.write("| " + " | ".join(row) + " |\n")
 
 
@@ -338,14 +347,19 @@ def ask(client, answer_times: list[float], item: dict) -> dict:
 
 
 def main() -> None:
+    global RESULTS, HISTORY
     parser = argparse.ArgumentParser(description="Score versions of P_AI on made-up notes.")
     parser.add_argument("--versions", nargs="+", choices=VERSIONS, default=list(VERSIONS))
     parser.add_argument("--locked", action="store_true", help="run the locked questions instead")
     parser.add_argument("--hard", action="store_true", help="only the questions that went wrong before")
     parser.add_argument("--mixed", action="store_true", help="questions on different kinds of notes")
+    parser.add_argument("--mine", action="store_true", help="your own notes and questions")
+    parser.add_argument("--seed", type=int, help="with --mine, rearrange copies of your notes")
     args = parser.parse_args()
-    if args.hard + args.locked + args.mixed > 1:
-        parser.error("choose only one of --hard, --mixed and --locked")
+    if args.hard + args.locked + args.mixed + args.mine > 1:
+        parser.error("choose only one of --hard, --mixed, --mine and --locked")
+    if args.seed is not None and not args.mine:
+        parser.error("--seed only works with --mine")
     name, questions = ("locked", LOCKED) if args.locked else ("practice", PRACTICE)
     saved_name = name  # full practice runs hold the hard questions too
     if args.hard:
@@ -353,16 +367,30 @@ def main() -> None:
     if args.mixed:
         name = saved_name = "mixed"
         questions = MIXED
+    folders, set_version = (HERE / "notes",), SET_VERSION
+    if args.mixed:
+        folders += (HERE / "notes_mixed",)
+    if args.mine:
+        from app.config import settings
 
-    saved = {v: saved_run(saved_name, v, questions) or saved_run(name, v, questions) for v in VERSIONS if v not in args.versions}
+        if not settings.USE_LOCAL:
+            raise SystemExit("Set USE_LOCAL=true first, so your notes stay on this computer.")
+        questions, set_version = mine.questions()
+        name = saved_name = "mine" if args.seed is None else f"mine-seed{args.seed}"
+        own_notes = Path(settings.NOTES_DIR).expanduser()
+        folders = (own_notes if args.seed is None else mine.rearranged(own_notes, args.seed),)
+        RESULTS, HISTORY = mine.HOME / "results", mine.HOME / "HISTORY.md"
+
+    saved = {v: saved_run(saved_name, v, questions, set_version) or saved_run(name, v, questions, set_version)
+             for v in VERSIONS if v not in args.versions}
     client, engine = start_app()
     answer_times = time_answers()
     from app.config import settings
 
     own_model = {"LOCAL_CHAT_MODEL": settings.LOCAL_CHAT_MODEL, "LOCAL_THINK": settings.LOCAL_THINK}
-    RESULTS.mkdir(exist_ok=True)
+    RESULTS.mkdir(parents=True, exist_ok=True)
     runs, previous = {}, None
-    prefix = f"{name}-" if args.hard or args.mixed else ""  # so the full reports aren't overwritten
+    prefix = f"{name}-" if args.hard or args.mixed or args.mine else ""  # so the full reports aren't overwritten
 
     for version in args.versions:
         print(f"\n===== {version}: {VERSIONS[version]['about']} =====", flush=True)
@@ -370,7 +398,7 @@ def main() -> None:
             setattr(settings, key, value)
         models = (f"{settings.LOCAL_EMBED_MODEL}, {settings.LOCAL_CHAT_MODEL}" if settings.USE_LOCAL
                   else f"{settings.BEDROCK_EMBED_MODEL}, {settings.BEDROCK_CHAT_MODEL}")
-        load_notes(client, engine, args.mixed)
+        load_notes(client, engine, folders)
 
         results = []
         for number, item in enumerate(questions, 1):
@@ -378,6 +406,9 @@ def main() -> None:
             results.append(result)
             if args.locked:
                 print(f"{number}/{len(questions)} done", flush=True)
+                continue
+            if args.mine:  # private, so the words are only in the report
+                print(f"{MARK[result['outcome']]:<5} {item['id']}", flush=True)
                 continue
             print(f"{MARK[result['outcome']]:<5} {item['id']}. {item['question']}", flush=True)
             if result["outcome"] != "correct":
@@ -392,10 +423,10 @@ def main() -> None:
         diff = changes(previous["results"], results) if previous else []
         previous = runs[version] = {"scores": scores, "results": results}
         (RESULTS / f"{name}-{version}-{now:%Y-%m-%d-%H%M%S}.json").write_text(
-            json.dumps({"version": version, "set_version": SET_VERSION, "models": models,
+            json.dumps({"version": version, "set_version": set_version, "models": models,
                         **VERSIONS[version], "results": results}, indent=2, ensure_ascii=False),
             encoding="utf-8")
-        add_history(now, version, name, models, scores)
+        add_history(now, version, name, models, scores, set_version)
         if not args.locked:
             write_report(RESULTS / f"latest-{prefix}{version}.md",
                          f"Version {version}, {now:%Y-%m-%d %H:%M}", scores, results, diff)
