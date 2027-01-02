@@ -536,6 +536,31 @@ Sagar's concern, January 2, 2027: fixing each missed question with a new rule is
 
 **Sagar's idea:** besides the notes, P_AI needs general knowledge of language, like a library book or encyclopedia, so it knows that two ways of writing a month are the same thing. A language model already learned much of this in training. It was our hand-written check that didn't know it: the model had read the short form of the month correctly.
 
-**Direction proposed by Claude, not confirmed by Sagar:** search finds the right lines, the model does the understanding, and our code only connects them and shows the sources. A change stays only if it helps on notes and questions we've never seen.
+**Agreed direction, January 2, 2027.** Each part has one job:
+
+1. **The notes** hold the facts.
+2. **Search** finds the right lines and leaves out the junk.
+3. **The model** does the understanding: dates, comparing, wording, and saying "I don't know".
+4. **Our code** connects them and shows the source. It never decides what's true.
+
+**The test for every change:** would it help on notes and questions we've never seen? If it only fixes one question, we don't build it. Test questions show which part is weak. They aren't a list of things to patch.
+
+**What we learned by removing code from the plan:** the tests showed that our extra rules made answers worse. Search had the exact line for 31 of 32 answerable questions, so what's left is cleaner search and a model that reads better. Both help every question.
 
 **Also from Sagar:** sending the notes to a cloud model is fine, if it's ever needed. That isn't the main question now.
+
+### Is overfitting happening because our code decides the output?
+
+**Short answer:** "Yes, that's where it is. We never trained the model, so it can't overfit to our questions. Our rules and choices can."
+
+The sign: DE got 56 of 57 (98%) on made-up notes, where its rules were written, and 34 of 40 (85%) on real ones.
+
+### If we use the plain model, is there no worry of overfitting?
+
+**Short answer:** "Less, but not none. We've seen these 40 questions, and our choices came from them. New questions that nobody looks at while building give a cleaner result."
+
+Two corrections. The model isn't untouched: gemma3:4b was fine-tuned by Google to follow instructions, just never on these notes. And it sees the notes fresh with every question in every version, because it keeps nothing between questions. What changes between versions is our prompt, search and code.
+
+**Proposed by Claude, waiting for Sagar:** a version called **M2**. It's MC2 without the fact check, the math code and the second look, and with nothing added. MC2 and M2 both run on the old 40 questions, plus 10 to 15 new ones that Sagar writes and keeps unseen until M2 is finished. Later, as its own test, a short note by Sagar about how they write, for the model to read: the encyclopedia idea, in Sagar's words.
+
+**The honest risk:** on the 20 hard made-up questions, the version without code checks (M) got 15 and the one with them (MC) got 20. So M2 may give more wrong answers about whose fact something is. That would be a reason for a better model, not for new rules.
