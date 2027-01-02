@@ -346,7 +346,7 @@ def main() -> None:
     if args.hard:
         name, questions = "hard", [i for i in PRACTICE if i["id"] in HARD]
 
-    saved = {v: saved_run(saved_name, v, questions) for v in VERSIONS if v not in args.versions}
+    saved = {v: saved_run(saved_name, v, questions) or saved_run(name, v, questions) for v in VERSIONS if v not in args.versions}
     client, engine = start_app()
     answer_times = time_answers()
     from app.config import settings
