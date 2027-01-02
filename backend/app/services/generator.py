@@ -83,7 +83,8 @@ def _build_task_prompt(question: str, passages: List[Tuple[str, str, int]]) -> s
         )
 
     # default RAG QA prompt
-    legend = f"{note_layout.LEGEND}\n" if settings.NOTES_LEGEND else ""
+    guide = note_layout.SHORT_LEGEND if settings.SHORT_LEGEND else note_layout.LEGEND
+    legend = f"{guide}\n" if settings.NOTES_LEGEND else ""
     steps = f"{answer_steps.INSTRUCTIONS}\n" if settings.ANSWER_STEPS else ""
     solved = f"{examples.EXAMPLES}\n" if settings.ANSWER_EXAMPLES else ""
     return (

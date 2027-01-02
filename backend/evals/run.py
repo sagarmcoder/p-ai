@@ -62,6 +62,10 @@ VERSIONS = {
         "about": "B plus four solved examples in the prompt, and no checks by code",
         "settings": {"SNIPPET_MAX_CHARS": 0, "NOTES_LEGEND": True, "ANSWER_EXAMPLES": True},
     },
+    "M": {
+        "about": "Like B, but with three loose rules instead of the full legend",
+        "settings": {"SNIPPET_MAX_CHARS": 0, "NOTES_LEGEND": True, "SHORT_LEGEND": True},
+    },
     "Q": {
         "about": "B with a newer model, qwen3.5:4b, and no checks by code",
         "settings": {"SNIPPET_MAX_CHARS": 0, "NOTES_LEGEND": True,
@@ -70,7 +74,7 @@ VERSIONS = {
 }
 # Switched off unless a version turns them on.
 SWITCHES_OFF = {"ANSWER_STEPS": False, "FACT_CHECK": False, "CODE_MATH": False,
-                "ANSWER_EXAMPLES": False}
+                "ANSWER_EXAMPLES": False, "SHORT_LEGEND": False}
 
 
 # ---------- Setup ----------

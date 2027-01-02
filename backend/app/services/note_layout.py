@@ -22,6 +22,11 @@ Only state a fact if a note says it about the exact person or thing in the quest
 that two things seem related.
 """
 
+SHORT_LEGEND = """These are someone's messy notes to themselves. Get the sense of them, then answer like a helpful friend, in a sentence or two.
+Lines next to each other can be about different people or things.
+Give the answer or say you don't know, never both.
+"""
+
 
 def chunks(title: str, text: str) -> list[str]:
     """Split a note where two or more blank lines start a new thought.

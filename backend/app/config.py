@@ -26,6 +26,8 @@ class Settings(BaseSettings):
     SNIPPET_MAX_CHARS: int = 700
     # Read notes by their layout: blank lines, titles, arrows, bold.
     NOTES_LEGEND: bool = False
+    # With NOTES_LEGEND on, use the short, loose reading guide instead of the full one.
+    SHORT_LEGEND: bool = False
     # Show the model a few solved examples first.
     ANSWER_EXAMPLES: bool = False
     # Work through five steps before answering.
