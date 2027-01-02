@@ -643,3 +643,11 @@ There are two separate questions: where do we cut, and what do we search? We use
 **Result: M did best, with 35 of 40 and no code checks** (RESULTS.md, finding 10). Sagar's doubt about the rules held up. Sagar now chooses which version gets Layout.
 
 **Seen in the real export:** very few divider lines, and none made of equal signs or hyphens. So Layout may change little on these notes, even if it helps on others.
+
+### Did M win because it was trained on fewer pieces?
+
+**Short answer:** "No, neither was trained. They use the same model and the same instructions. M just reads 4 pieces of the notes for each question, and M2 reads 10."
+
+So the number of pieces is the only difference between them, and it goes both ways: 10 found more of the right lines and also more unrelated text. Sagar is right that there's no clear winner yet: 35 against 33 is two questions.
+
+**Sagar's decision, January 2, 2027:** only M and M2 continue, and those two get settled before any chunking change. Layout wasn't used in any test so far.

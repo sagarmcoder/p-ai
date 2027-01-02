@@ -393,6 +393,7 @@ The question costs assume 1,500 tokens in and 500 out each.
 
 - [x] Run M, M2 and MC2 on the 40 real questions. M got 35, the others 33.
 - [x] Write Layout (`app/services/layout_chunks.py`), off by default. It also counts sections that were cut only because they were too long, which will show if Meaning is needed.
-- [ ] Sagar picks the version, then run it with Layout.
+- [ ] Only M and M2 continue (Sagar). Settle those two before any chunking change.
+- [ ] Sagar picks what comes next: the mixed notes, Layout or Line search.
 - [ ] Add Line search on top and run again.
 - [ ] Run the best one on the 30 mixed questions, which no version has seen.
