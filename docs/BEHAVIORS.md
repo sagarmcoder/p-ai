@@ -112,6 +112,10 @@ Source: 57 practice questions with baseline, A and B, gemma3:4b, January 1, 2027
 
 With the same question and the right line in front of it each time, it answers in one set and says "I don't know" in the next. In the six-set test on real notes, 20 of 33 failures had the right line. So a one-question change in the score says little about the change we made.
 
+### 19. With more text, it makes up facts and credits your notes
+
+Asked for a price that isn't in the notes, it gave one and said "based on the provided notes". This happened with 10 pieces of notes and not with 4, on the same question.
+
 ## The real issue, and what research says
 
 P_AI matches words, but it's weak at checking that a fact belongs to who was asked. Search finds the right note, then a small model grabs the nearest fact that fits.

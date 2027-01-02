@@ -761,3 +761,9 @@ M's six sets run first, then M2's six sets right after, on Sagar's Mac. Sagar re
 ### M's six sets are in
 
 January 2, 2027, 10:39 AM. Read by hand, today's cutting got 35 of 40 and Fading text, Sagar's idea, got 36. Neither told Sagar anything wrong. That's a tie by our rule, and Fading text takes more than twice as long. The others were the same or worse, with more wrong answers. Most failures had the right line in front of the model, which points to the model more than to the cutting. M2's six sets are running, and the code stays locked until they're done.
+
+### M2's six sets are in, and M wins all six
+
+January 2, 2027. Over all 70 questions, M got more right than M2 in every set. So reading 4 pieces is better than 10 for this model. Sagar's question of whether changing the cutting helps has an answer for now: not clearly. Today's cutting got 62 and Fading text 64, which is a tie, and today's cutting is the simplest and fastest.
+
+**Claude's suggestion, for Sagar to decide:** stop changing the cutting, keep M, and test a stronger model on the same questions.

@@ -414,7 +414,7 @@ The question costs assume 1,500 tokens in and 500 out each.
 - [x] Sagar decides how Linked pieces fades: both ways are tested, as sets 5 (closest lines) and 6 (fading text).
 - [x] Write both, check them the same way, then lock the code.
 - [x] Run M's six sets on the Mac (Sagar said go, January 2, 2027). Today's cutting and Fading text tie, see Finding 11 in `RESULTS.md`.
-- [ ] Run M2's six sets right after.
-- [ ] Sagar reads the answers side by side and picks.
+- [x] Run M2's six sets right after. M beats it in every set, see Finding 12.
+- [ ] Sagar reads the answers side by side and picks what's next. Claude's pick: gemma4:12b (7.2 GB, same family, free), on the two tied sets, same 70 questions.
 - [ ] Later: a better model on the winning setup, then let it ask for the next piece itself.
 - [ ] After the batch: reword "never both" as what to do, and measure it alone.

@@ -219,6 +219,27 @@ January 2, 2027. Six sets, each adding one thing to the one before. Same model a
 - **Script grades changed by hand:** 14 is right in five sets and 16 in two, in other words. 32 passed in three sets without the right answer, as in Finding 10.
 - **Times are rough.** The Mac was short of memory, and one answer took 42 seconds.
 
+## Finding 12: 4 pieces beat 10, whatever the cutting
+
+The same six sets with M2, which reads 10 pieces instead of 4. Right answers out of all 70 questions, after reading them:
+
+| Set | M right | M wrong | M2 right | M2 wrong | M, real 40 and mixed 30 | M2, real 40 and mixed 30 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1. Today's cutting | 62 | 2 | 57 | 5 | 35 and 27 | 33 and 24 |
+| 2. Basic Layout | 62 | 4 | 60 | 4 | 35 and 27 | 36 and 24 |
+| 3. Line search | 63 | 6 | 60 | 7 | 35 and 28 | 35 and 25 |
+| 4. Full Layout | 61 | 7 | 50 | 11 | 33 and 28 | 27 and 23 |
+| 5. Closest lines | 61 | 3 | 56 | 10 | 33 and 28 | 32 and 24 |
+| 6. Fading text | **64** | 2 | 59 | 9 | 36 and 28 | 34 and 25 |
+
+- **M got more right in all six sets, and never more wrong.** It also writes about 1.5 to 2 times as fast. One lead of two questions could be chance, but six out of six points the same way.
+- **More text makes this model invent things.** M2 made up a price, a name and sales that never happened. M2 knew when to say "I don't know" less often in four of the sets.
+- **On the mixed notes it fails easy questions it got right with 4 pieces:** where the umbrella is, whether 40 or 25 is more, and what 20 + 15 + 10 makes.
+- **Full Layout is the weakest set for both.** Why isn't known yet. One guess is that its headings and smaller pieces change which text is shown.
+- **Fading text beat Closest lines for both M and M2,** by 3 questions each. It never clearly beat today's cutting.
+- **Line search puts the right note first more often on the mixed notes:** 26 of 28 against 22. The score barely moved, because the model already got those right.
+- **The script isn't good enough for small gaps.** Reading the answers changed its grade on several questions in most sets, in both directions. It can't tell "40 against 25, so the project is worth more" from the right answer.
+
 ## Mistakes in the test itself
 
 Four of our own grading decisions were wrong, and were found by reading the answers: two good refusals marked wrong, one unfinished comparison marked right, and one unfair question, now removed.
