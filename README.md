@@ -136,6 +136,7 @@ Questions with known answers over 56 made-up notes, in `backend/evals`. It uses 
 cd backend
 python evals/run.py                 # every version on the 57 practice questions
 python evals/run.py --versions C    # one version, compared with saved runs of the others
+python evals/run.py --hard --versions DE   # a quick look at 20 questions, mostly ones that went wrong
 python evals/run.py --locked        # 26 questions kept aside to check for overfitting
 ```
 
@@ -145,9 +146,11 @@ python evals/run.py --locked        # 26 questions kept aside to check for overf
 | A | The model reads whole chunks |
 | B | A, plus notes are split at blank lines, keep their titles, and come with a reading guide |
 | C | B, plus five steps before each answer, including a check that the notes really answer it |
+| DE | B, plus two jobs done by code: checking that a fact is about who or what was asked, and comparing or adding numbers |
 
 The app runs as `baseline` by default. To use B, set `SNIPPET_MAX_CHARS=0` and `NOTES_LEGEND=true`
-in `.env`, then sync again. For C, also set `ANSWER_STEPS=true`.
+in `.env`, then sync again. For C, also set `ANSWER_STEPS=true`. For DE, set
+`FACT_CHECK=true` and `CODE_MATH=true` instead.
 
 To see why an answer came out the way it did, run `python evals/explain.py 49 --version B`. It asks the
 same question again with one piece of the notes removed each time.

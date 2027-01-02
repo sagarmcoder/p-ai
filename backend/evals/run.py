@@ -3,6 +3,7 @@
 Run from the backend folder:
   python evals/run.py                      every version, on the practice questions
   python evals/run.py --versions C         only version C, compared with your saved runs
+  python evals/run.py --hard --versions DE  a quick look at the questions that went wrong before
   python evals/run.py --locked             the locked questions, totals only
 
 Each version is a set of switches in VERSIONS below. Changing one thing at a time and measuring
@@ -29,7 +30,7 @@ warnings.filterwarnings("ignore")
 from sqlalchemy import create_engine, text  # noqa: E402
 from sqlalchemy.engine import make_url  # noqa: E402
 
-from evals.questions import LOCKED, PRACTICE, SET_VERSION  # noqa: E402
+from evals.questions import HARD, LOCKED, PRACTICE, SET_VERSION  # noqa: E402
 
 EVAL_DB = "p_ai_eval"
 HISTORY = HERE / "HISTORY.md"
@@ -53,7 +54,13 @@ VERSIONS = {
         "about": "B plus five steps: who, lines, enough, work it out, answer",
         "settings": {"SNIPPET_MAX_CHARS": 0, "NOTES_LEGEND": True, "ANSWER_STEPS": True},
     },
+    "DE": {
+        "about": "B plus code: it checks whose fact it is, and does the comparing and adding",
+        "settings": {"SNIPPET_MAX_CHARS": 0, "NOTES_LEGEND": True, "FACT_CHECK": True, "CODE_MATH": True},
+    },
 }
+# Switched off unless a version turns them on.
+SWITCHES_OFF = {"ANSWER_STEPS": False, "FACT_CHECK": False, "CODE_MATH": False}
 
 
 # ---------- Setup ----------
@@ -97,7 +104,7 @@ def time_answers() -> list[float]:
     """Record how long the model takes to write each answer, apart from the search."""
     from app.services import generator
 
-    times, original = [], generator.generate_answer
+    times, original = [], generator.complete
 
     def timed(*args, **kwargs):
         start = time.perf_counter()
@@ -106,7 +113,7 @@ def time_answers() -> list[float]:
         finally:
             times.append(time.perf_counter() - start)
 
-    generator.generate_answer = timed
+    generator.complete = timed
     return times
 
 
@@ -311,12 +318,17 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Score versions of P_AI on made-up notes.")
     parser.add_argument("--versions", nargs="+", choices=VERSIONS, default=list(VERSIONS))
     parser.add_argument("--locked", action="store_true", help="run the locked questions instead")
+    parser.add_argument("--hard", action="store_true", help="only the questions that went wrong before")
     args = parser.parse_args()
+    if args.hard and args.locked:
+        parser.error("choose --hard or --locked, not both")
     name, questions = ("locked", LOCKED) if args.locked else ("practice", PRACTICE)
+    saved_name = name  # full practice runs hold the hard questions too
+    if args.hard:
+        name, questions = "hard", [i for i in PRACTICE if i["id"] in HARD]
 
-    saved = {v: saved_run(name, v, questions) for v in VERSIONS if v not in args.versions}
+    saved = {v: saved_run(saved_name, v, questions) for v in VERSIONS if v not in args.versions}
     client, engine = start_app()
-    defaults = {"ANSWER_STEPS": False}  # switched off unless a version turns it on
     answer_times = time_answers()
     from app.config import settings
 
@@ -324,10 +336,11 @@ def main() -> None:
               else f"{settings.BEDROCK_EMBED_MODEL}, {settings.BEDROCK_CHAT_MODEL}")
     RESULTS.mkdir(exist_ok=True)
     runs, previous = {}, None
+    prefix = "hard-" if args.hard else ""  # so the full reports aren't overwritten
 
     for version in args.versions:
         print(f"\n===== {version}: {VERSIONS[version]['about']} =====", flush=True)
-        for key, value in {**defaults, **VERSIONS[version]["settings"]}.items():
+        for key, value in {**SWITCHES_OFF, **VERSIONS[version]["settings"]}.items():
             setattr(settings, key, value)
         load_notes(client, engine)
 
@@ -356,7 +369,7 @@ def main() -> None:
             encoding="utf-8")
         add_history(now, version, name, models, scores)
         if not args.locked:
-            write_report(RESULTS / f"latest-{version}.md",
+            write_report(RESULTS / f"latest-{prefix}{version}.md",
                          f"Version {version}, {now:%Y-%m-%d %H:%M}", scores, results, diff)
 
     # Put saved runs of the other versions beside the new ones.
@@ -365,8 +378,9 @@ def main() -> None:
     for key in next(iter(runs.values()))["scores"]:
         print(f"{key:<18}" + "".join(f"{run['scores'][key]:<14}" for run in runs.values()))
     if not args.locked:
-        write_comparison(RESULTS / "latest-compare.md", runs)
-        print(f"\nSide by side: {RESULTS / 'latest-compare.md'}")
+        compare = RESULTS / f"latest-{prefix}compare.md"
+        write_comparison(compare, runs)
+        print(f"\nSide by side: {compare}")
     print(f"History: {HISTORY}")
 
 

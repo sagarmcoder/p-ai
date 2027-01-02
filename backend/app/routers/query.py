@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 
 from ..config import settings
 from ..db import get_db
-from ..services import answer_steps, embeddings, generator
+from ..services import answering, embeddings
 from ..services import retriever  # <-- import the module above
 
 router = APIRouter()
@@ -29,7 +29,7 @@ class Snippet(BaseModel):
 class QueryOut(BaseModel):
     answer: str
     snippets: List[Snippet]
-    steps: str | None = None  # how it got there, when ANSWER_STEPS is on
+    steps: str | None = None  # how it got there, when steps, checks or math are on
 
 # ------------ Helpers ------------
 
@@ -64,13 +64,10 @@ def query(payload: QueryIn, db: Session = Depends(get_db)):
 
     # 4) Call LLM
     try:
-        ans = generator.generate_answer(payload.question, passages)
+        steps, ans = answering.answer(payload.question, passages)
     except Exception as e:
         raise HTTPException(500, f"LLM generation failed: {e}")
 
-    steps = None
-    if settings.ANSWER_STEPS:
-        steps, ans = answer_steps.split(ans)
     return QueryOut(answer=ans, snippets=snippets, steps=steps)
 
 

@@ -13,7 +13,8 @@ def embed(texts: list[str]) -> list[list[float]]:
     return response.json()["embeddings"]
 
 
-def chat(prompt: str) -> str:
+def chat(prompt: str, schema: dict | None = None) -> str:
+    """Ask the chat model. With a schema, Ollama makes it reply in that JSON shape."""
     response = httpx.post(
         f"{settings.OLLAMA_URL}/api/chat",
         json={
@@ -21,6 +22,7 @@ def chat(prompt: str) -> str:
             "messages": [{"role": "user", "content": prompt}],
             "stream": False,
             "options": {"temperature": settings.LOCAL_TEMPERATURE, "seed": 0},
+            **({"format": schema} if schema else {}),
         },
         timeout=300,
     )

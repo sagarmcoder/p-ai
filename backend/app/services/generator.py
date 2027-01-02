@@ -209,9 +209,13 @@ def generate_answer(question: str, passages: List[Tuple[str, str, int]]) -> str:
     Build a RAG prompt from passages and call Bedrock.
     passages: [(title, text, idx), ...]
     """
-    prompt = _build_task_prompt(question, passages)
+    return complete(_build_task_prompt(question, passages))
+
+
+def complete(prompt: str, schema: dict | None = None) -> str:
+    """Send a prompt to the chat model. The schema is only enforced by the local model."""
     if settings.USE_LOCAL:
-        return local_models.chat(prompt)
+        return local_models.chat(prompt, schema)
     payload = _build_payload(MODEL_ID, prompt)
     # Debug: model + payload keys (safe)
     logger.debug("Invoking model=%s in region=%s with keys=%s", MODEL_ID, BEDROCK_REGION, list(payload.keys()))

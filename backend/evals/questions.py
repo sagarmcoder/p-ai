@@ -29,6 +29,10 @@ def q(id, kind, question, notes, truth=NOT_IN_NOTES, must_include=(), must_exclu
     }
 
 
+# For a quick look before a full run: every practice question that some version got wrong, plus
+# 33, 53 and 56, which need math and were right before.
+HARD = [15, 17, 18, 19, 27, 30, 31, 33, 34, 38, 39, 40, 44, 49, 51, 53, 54, 55, 56, 57]
+
 # Look at these as much as you like while improving P_AI.
 PRACTICE = [
     q(1, "fact", "What are the first 3 things in my tasks?", ["Tasks"],

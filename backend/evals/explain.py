@@ -13,7 +13,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from evals.questions import LOCKED, PRACTICE  # noqa: E402
-from evals.run import MARK, VERSIONS, judge, load_notes, start_app  # noqa: E402
+from evals.run import MARK, SWITCHES_OFF, VERSIONS, judge, load_notes, start_app  # noqa: E402
 
 
 def without_title(passage: tuple) -> tuple:
@@ -33,9 +33,9 @@ def main() -> None:
 
     client, engine = start_app()
     from app.config import settings
-    from app.services import answer_steps, generator
+    from app.services import answering
 
-    for key, value in {"ANSWER_STEPS": False, **VERSIONS[args.version]["settings"]}.items():
+    for key, value in {**SWITCHES_OFF, **VERSIONS[args.version]["settings"]}.items():
         setattr(settings, key, value)
     load_notes(client, engine)
 
@@ -43,9 +43,11 @@ def main() -> None:
     passages = [(s["title"], s["text"], s["seq"]) for s in found]
 
     def ask(what: str, given: list[tuple]) -> None:
-        raw = generator.generate_answer(item["question"], given)
-        answer = answer_steps.split(raw)[1] if settings.ANSWER_STEPS else raw
-        print(f"{what}\n  {MARK[judge(item, answer)]}: {' '.join(answer.split())}\n", flush=True)
+        steps, answer = answering.answer(item["question"], given)
+        print(f"{what}\n  {MARK[judge(item, answer)]}: {' '.join(answer.split())}", flush=True)
+        if steps:
+            print("    " + steps.replace("\n", "\n    "))
+        print()
 
     print(f"Question {item['id']}: {item['question']}")
     print(f"Truth: {item['truth']}\n\nWhat the model was given (version {args.version}):")

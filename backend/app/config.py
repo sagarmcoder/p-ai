@@ -26,6 +26,10 @@ class Settings(BaseSettings):
     NOTES_LEGEND: bool = False
     # Work through five steps before answering.
     ANSWER_STEPS: bool = False
+    # Check with code that an answer's facts are about who or what was asked.
+    FACT_CHECK: bool = False
+    # Let code do comparisons and totals. The model only finds the numbers.
+    CODE_MATH: bool = False
     USE_PYMUPDF: bool = True
     EMBED_BATCH_SIZE: int = 64
     EMBED_TIMEOUT_SECS: int = 30
