@@ -108,6 +108,10 @@ Source: 57 practice questions with baseline, A and B, gemma3:4b, January 1, 2027
 - **What happened:** the first answer was right. Our check raised a false alarm, and the model switched to "I don't know". In MC2 it kept its answer on 24.
 - **Lesson:** feedback that is often wrong is worse than none.
 
+### 18. Small changes around a line flip its answer
+
+With the same question and the right line in front of it each time, it answers in one set and says "I don't know" in the next. In the six-set test on real notes, 20 of 33 failures had the right line. So a one-question change in the score says little about the change we made.
+
 ## The real issue, and what research says
 
 P_AI matches words, but it's weak at checking that a fact belongs to who was asked. Search finds the right note, then a small model grabs the nearest fact that fits.

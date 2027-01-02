@@ -198,6 +198,27 @@ Same 40 questions on real notes, January 2, 2027. M and M2 have the loose prompt
 - **Two script grades changed by hand:** 14 in M is right in other words, and 32 is right in none of the three.
 - **"Exact line found" is off by at least one:** 22 counts as not found, but every version answers it correctly.
 
+## Finding 11: for M, cutting and search mostly swap one mistake for another
+
+January 2, 2027. Six sets, each adding one thing to the one before. Same model and prompt, with 4 pieces of notes. All code was locked before the first run.
+
+| Set | Real 40, after reading | Missed | Wrong | Real 40, script | Mixed 30 | Writing time |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1. Today's cutting | 35 | 5 | 0 | 35 | 27 | 4.8 s |
+| 2. Basic Layout | 35 | 3 | 2 | 34 | 27 | 5.2 s |
+| 3. Line search | 35 | 1 | 4 | 35 | 28 | 7.4 s |
+| 4. Full Layout | 33 | 2 | 5 | 32 | 28 | 6.7 s |
+| 5. Closest lines | 33 | 6 | 1 | 33 | 28 | 11.7 s |
+| 6. Fading text | **36** | 4 | 0 | 34 | 28 | 12.6 s |
+
+- **By the rule set before the run, sets 1 and 6 tie,** because one question is not a real lead. Today's cutting is simpler and more than twice as fast. Nothing is decided until M2 is in.
+- **Every step fixed some questions and broke others.** Going from set 5 to set 6 fixed five and broke two, from one extra line. Changes that small moving that many answers means much of the difference is chance.
+- **Most failures had the right line.** Over all six sets there were 33 failures on the real questions, and in 20 of them the line that holds the answer was in front of the model. In 11 it wasn't. The other 2 were invented answers to a question the notes don't answer.
+- **One line was never found,** not even by Line search.
+- **The mixed questions are too easy to separate the sets.** Only one changed. The two wrong ones are the same in every set, and both are the model confusing who or what a fact is about.
+- **Script grades changed by hand:** 14 is right in five sets and 16 in two, in other words. 32 passed in three sets without the right answer, as in Finding 10.
+- **Times are rough.** The Mac was short of memory, and one answer took 42 seconds.
+
 ## Mistakes in the test itself
 
 Four of our own grading decisions were wrong, and were found by reading the answers: two good refusals marked wrong, one unfinished comparison marked right, and one unfair question, now removed.

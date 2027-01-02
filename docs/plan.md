@@ -413,7 +413,8 @@ The question costs assume 1,500 tokens in and 500 out each.
 - [x] Write Basic Layout, Line search and Full Layout, each with its own switch, and check them on made-up notes.
 - [x] Sagar decides how Linked pieces fades: both ways are tested, as sets 5 (closest lines) and 6 (fading text).
 - [x] Write both, check them the same way, then lock the code.
-- [ ] Run M's six sets on the Mac, then M2's right after (Sagar said go, January 2, 2027).
+- [x] Run M's six sets on the Mac (Sagar said go, January 2, 2027). Today's cutting and Fading text tie, see Finding 11 in `RESULTS.md`.
+- [ ] Run M2's six sets right after.
 - [ ] Sagar reads the answers side by side and picks.
 - [ ] Later: a better model on the winning setup, then let it ask for the next piece itself.
 - [ ] After the batch: reword "never both" as what to do, and measure it alone.

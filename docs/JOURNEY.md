@@ -757,3 +757,7 @@ Links stay inside one note. A neighbour across a divider, a big gap or a title i
 M's six sets run first, then M2's six sets right after, on Sagar's Mac. Sagar reads M's answers while M2 runs. The code is locked until both are done. A trial run on made-up notes caught a crash in sets 5 and 6 before locking, and it's fixed.
 
 **Checked before the run:** M2 with neighbours sends the model about twice as much text as M with neighbours. On the made-up notes it fits the model's reading limit. Real notes have longer lines, so this is worth checking if M2's answers look cut off.
+
+### M's six sets are in
+
+January 2, 2027, 10:39 AM. Read by hand, today's cutting got 35 of 40 and Fading text, Sagar's idea, got 36. Neither told Sagar anything wrong. That's a tie by our rule, and Fading text takes more than twice as long. The others were the same or worse, with more wrong answers. Most failures had the right line in front of the model, which points to the model more than to the cutting. M2's six sets are running, and the code stays locked until they're done.
