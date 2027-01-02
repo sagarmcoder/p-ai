@@ -153,6 +153,7 @@ python evals/run.py --locked        # 26 questions kept aside to check for overf
 | Q | B, with a newer chat model (`ollama pull qwen3.5:4b`, 3.3 GB) |
 | DE | B, plus two jobs done by code: checking that a fact is about who or what was asked, and comparing or adding numbers |
 | DE2, MC2 | DE and MC, but the model reads 10 pieces of the notes instead of 4, and when a check complains the model looks again and decides |
+| M2 | M, but the model reads 10 pieces of the notes instead of 4. No checks or math by code |
 
 The app runs as `baseline` by default. To use B, set `SNIPPET_MAX_CHARS=0` and `NOTES_LEGEND=true`
 in `.env`, then sync again. For C, also set `ANSWER_STEPS=true`. For DE, set

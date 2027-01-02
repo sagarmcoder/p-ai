@@ -86,6 +86,10 @@ VERSIONS = {
         "settings": {"SNIPPET_MAX_CHARS": 0, "NOTES_LEGEND": True, "SHORT_LEGEND": True,
                      "CODE_MATH": True, "SECOND_LOOK": True, "TOP_K": 10},
     },
+    "M2": {
+        "about": "M with 10 pieces of notes instead of 4, and no checks or math by code",
+        "settings": {"SNIPPET_MAX_CHARS": 0, "NOTES_LEGEND": True, "SHORT_LEGEND": True, "TOP_K": 10},
+    },
     "Q": {
         "about": "B with a newer model, qwen3.5:4b, and no checks by code",
         "settings": {"SNIPPET_MAX_CHARS": 0, "NOTES_LEGEND": True,
