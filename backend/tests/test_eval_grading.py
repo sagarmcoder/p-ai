@@ -46,7 +46,7 @@ def test_grade(id, answer, outcome):
 
 
 def test_line_found_needs_the_line_and_not_only_the_note():
-    item = {"proof": ["1 Final - 50% / AI not allowed"]}
-    both = [{"text": "course\n**1 Final - 50%**"}, {"text": "- [AI](http://x.y/z) *not* allowed"}]
+    item = {"proof": ["2 essays - 30% / No phones"]}
+    both = [{"text": "course\n**2 essays - 30%**"}, {"text": "- [No](http://x.y/z) *phones*"}]
     assert line_found(item, both)
     assert not line_found(item, both[:1])
