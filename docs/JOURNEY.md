@@ -1,0 +1,519 @@
+# P_AI journey
+
+This file records how P_AI got here: what was decided, why, and every question asked along the way. The steps to build it are in `plan.md`.
+
+**Status:** P_AI answers from Sagar's real notes on the Mac. Since then it has been tested on 40 questions about them (January 2, 2027): 34 right, 0 wrong. The code and the scoring test are in pull request 2, waiting for review.
+
+## What P_AI was meant to be
+
+There was an earlier voice prototype first. These are the descriptions from this repo.
+
+| Date | Where | Words |
+| --- | --- | --- |
+| November 7, 2025 | `p-ai` repo, first README | "Retrieval-Augmented Personal Assistant" |
+| November 7, 2025 | `p-ai` repo, instruction to the model | "You are a precise study assistant." |
+| November 10, 2025 | `p-ai` repo, README | "RAG Productivity Assistant" |
+| February 8, 2026 | `p-ai` repo, README | "Enterprise Knowledge Retrieval System" |
+
+So it began as a personal assistant, and the description drifted towards a company document tool. The `p-ai` repo is still tagged `voice-assistant`.
+
+### What Sagar has said in this project
+
+The old code never mentions notes, messages or a calendar. These come from Sagar:
+
+- December 30, 2026: a personal assistant for laptop and phone that looks at the calendar, and answers from comments and notes. "Almost like a note-taking app."
+- January 1, 2027: a personal assistant that can also access notes and messages.
+
+## Timeline
+
+| Date | What happened |
+| --- | --- |
+| May 29, 2025 | First version: a voice assistant using Vosk, then Whisper. It matched fixed commands such as telling the time. |
+| November 7 to 10, 2025 | A new repo for document answers: upload a PDF, search it, get an answer on AWS. Not connected to the voice part. |
+| February 8, 2026 | README rewritten as a company document tool. |
+| December 30, 2026 | First full check. Search was returning the first chunks saved, not the closest ones. Fix and three tests are in pull request 2. `plan.md` written. |
+| January 1, 2027 | Back to the original idea of a personal assistant. This file started. |
+
+## Decisions
+
+| Date | Decision | Why | Who |
+| --- | --- | --- | --- |
+| Dec 30 | Run on AWS, and keep it easy to move | AWS is already set up, and Google Cloud may come later | Sagar |
+| Dec 30 | Plan first, build only when Sagar says go | To get the idea right | Sagar |
+| Jan 1 | P_AI is a personal assistant for notes and messages | That was the original goal | Sagar |
+| Jan 1 | Use public healthcare documents to demo it | Real notes and messages are too private to show | Suggested by Claude, Sagar agreed, then parked the same day |
+| Jan 1 | Build P_AI as the personal assistant, and park every other idea, including Alberta health | It was the original goal, and Sagar can test it for real. Why Alberta health was parked is below | Sagar |
+| Jan 1 | Start coding, with Sagar placing the code | "The hype is there" | Sagar |
+| Jan 1 | First milestone: answers from a few exported notes. Second: sync from the Notes app on the Mac | Answers have to work before syncing is worth building | Suggested by Claude, Sagar agreed |
+| Jan 1 | Start with 10 notes Sagar picks, and explore a synced folder of Markdown files as the way in | Sharing one note at a time is too slow, and nobody will move a big set of notes by hand | Sagar |
+| Jan 1 | Start with free models on the Mac, no AWS | Nothing gets added to the AWS bill while learning | Suggested by Claude, Sagar can change it |
+| Jan 1 | Keep Python for the backend, and learn TypeScript for the screen | Python suits the AI work, and the screen is a good place to learn TypeScript | Suggested by Claude, Sagar agreed |
+| Jan 1 | Sagar places each code snippet | To understand how everything connects | Sagar |
+
+**Proposed, not decided:**
+
+- **Version one:** typed questions, answered from Sagar's own notes, with sources and "I don't know" when the answer isn't there. Messages, calendar and voice come later.
+- **The real test:** Sagar uses it on their own notes for a week. Every wrong answer becomes a new test question.
+- **Demos:** made-up notes only, so nothing private is shown.
+- **How it's built:** a React chat screen, two copies of the app plus a background worker, a free model on the laptop while building, and no model training.
+
+## Questions and answers
+
+### What is P_AI for?
+
+**Short answer:** "It's a personal assistant that answers from my own notes and documents, and shows me where each answer came from."
+
+The problem is that what you know is spread across notes, messages and files, and you can't remember where. A general chatbot can't see any of it. P_AI searches your own material first, then answers only from what it found.
+
+Demos would use made-up notes, so other people can try it without seeing your private life.
+
+Today it only reads PDFs. Notes, messages and calendar aren't built.
+
+### Can it sync with my iCloud notes?
+
+**Short answer:** "Yes, through my Mac. iCloud already syncs my notes to the Notes app there, and a small script on the Mac can read them."
+
+We found no official way to connect to iCloud Notes directly. The script would use AppleScript, Apple's tool for controlling Mac apps. It works one way: P_AI reads your notes and never changes them.
+
+The limits:
+
+- The Mac has to be on for new notes to come through.
+- macOS will ask you to allow it.
+- Locked notes are left out.
+- Pictures and other attachments may be lost.
+
+This comes from reading about it, not from a test. Sources: the [apple-notes-mcp project](https://github.com/sweetrb/apple-notes-mcp) and Apple's guide to exporting notes.
+
+**Proposed, not decided:** sync only one folder named "P_AI", so you choose what it can see. Sagar agreed to build the sync right after answers work on a few notes exported by hand.
+
+### What other ways are there to get notes in?
+
+**Short answer:** "Besides reading the Notes app on my Mac, I can send notes from my phone, sync a folder of text files, or write them in P_AI itself."
+
+| Way | Good | Not so good |
+| --- | --- | --- |
+| Script on the Mac reads the Notes app | You keep using Apple Notes as you do now | The Mac has to be on |
+| iPhone Shortcut or share sheet | Works from the phone | You send each note yourself, and P_AI must be reachable from the phone |
+| A synced folder of Markdown files | Simple, and works with many note apps | You would write notes outside Apple Notes |
+| Write notes in P_AI itself | Nothing to sync | You have to build the editor, and change habits |
+| Unofficial iCloud access | No Mac needed | Needs your Apple sign-in and can break at any time, so we advise against it |
+
+These are options to compare. None has been tested.
+
+### How would a synced folder of Markdown files work?
+
+**Short answer:** "P_AI watches one folder. Whatever lands in it gets read, and anything that can write a text file can feed it."
+
+Markdown is plain text with light formatting, saved as `.md` files. The folder would be `~/Documents/P_AI-notes`, outside the code so your notes never reach GitHub. It would be built in three parts:
+
+1. **Read:** P_AI reads the 10 files and answers from them.
+2. **Keep up:** each time it syncs, it adds new files, updates changed ones and removes deleted ones. It spots a change by saving a **hash**, a short fingerprint of each file's contents, and comparing it next time.
+3. **Fill it automatically:** a script copies notes from Apple Notes into the folder.
+
+**Why one folder is a good design:** P_AI only has to understand one thing, a folder of text files. Apple Notes, another notes app or a phone shortcut can all feed it, and P_AI doesn't change. This is called **decoupling**.
+
+**To check:** Apple's guide shows Markdown export in the macOS 26 version of Notes. An older Mac would need PDF export or copy and paste.
+
+### Could this become an app other people download?
+
+**Short answer:** "Yes, later. First it has to work well for me."
+
+A version for other people needs more than the one on your Mac:
+
+- Accounts, so nobody can see anyone else's notes.
+- Somewhere to run it, and a way to pay for each person's questions.
+- A privacy policy, and a way for people to delete their data.
+- A way to get notes in that works without your Mac setup.
+- Apple's review, if it goes in the App Store.
+
+Two choices now keep that open: each cloud service stays behind one small file, and the screen is separate from the backend.
+
+### Can it cover all of Alberta's health information, small towns included?
+
+**Short answer:** "No, so I don't claim it. It answers from the documents I gave it, and says when the answer isn't there."
+
+Sagar's rule: only claim Alberta if it does the people there justice, small towns included. It can't today, so the idea is **parked**:
+
+- **The lists are old.** The provincial hospital list Claude found dates from 2018, and Statistics Canada's facility list from 2019 to 2020.
+- **The facts change quickly.** Emergency department changes are normally updated twice a week. A wrong or old answer could hurt someone, such as by sending them to a closed department.
+- **Permission is limited.** Alberta Health Services doesn't allow its site to be copied without written permission.
+- **Tools already exist.** Albertans can already look this up on official sites, such as MyHealth Alberta.
+
+**MyHealth Alberta needs care too.** One part of its terms allows unmodified, credited, non-commercial copies. Another part says its content can't be put into "any information retrieval system", except for personal use. P_AI is that kind of system, so ask for permission before using those pages in a demo you share.
+
+**If the idea comes back:** start with alberta.ca pages. They may be copied unmodified, with credit, for non-commercial use. Check each page's own terms first.
+
+Sources: [MyHealth Alberta terms](https://myhealth.alberta.ca/Pages/terms-conditions.aspx), [Alberta Health Services terms](https://www.albertahealthservices.ca/about/page635.aspx), [alberta.ca terms](https://alberta.ca/disclaimer.aspx). Checked January 1, 2027.
+
+### What is the process of making it better called?
+
+**Short answer:** "Evaluation-driven development. I write test questions first, measure a score, change one thing, and measure again."
+
+The scored test questions are called **evals**. Improving the search part is called **retrieval tuning**. The loop is:
+
+1. Write questions with known answers, including some the documents can't answer.
+2. Measure a starting score, called the **baseline**.
+3. Change one thing, such as how long each chunk is.
+4. Run the same questions again. Keep the change only if the score improves.
+5. Keep some questions aside until the end, so you don't just tune for the ones you've seen. This is called a **held-out set**.
+
+Measure search and answers separately. If search didn't find the right passage, a better model won't fix it.
+
+### Are we training a model?
+
+**Short answer:** "No. I'm improving what the model is given, not the model itself."
+
+Training a model further is called **fine-tuning**. It teaches style or behaviour well, but it's a poor way to add facts that change, such as new notes. With search, a new note can be used as soon as it's saved, and the answer can point to its source.
+
+### Are the 1,024 numbers called parameters?
+
+**Short answer:** "No, they're an embedding. Parameters are the numbers inside the model."
+
+- **Embedding, or vector:** the 1,024 numbers bge-m3 produces for one piece of text. Each number is a **dimension**. They're stored in Postgres, and every chunk and question gets its own.
+- **Parameters:** what the model learned in training. gemma3:4b has about 4 billion, and bge-m3 roughly 570 million. Adding notes doesn't change them.
+
+### Does 4 billion parameters mean it was trained on 4 billion 0s and 1s?
+
+**Short answer:** "No. It has 4 billion learned numbers, called weights, that were adjusted by training on a lot of text."
+
+- **Weights** are decimal numbers, such as 0.0123. Nearly all parameters are weights.
+- **Training data** is the text and images the model practised on. Training nudges the weights after each wrong guess.
+- **Quantization** stores each weight in fewer bits. The copy on the Mac is 3.4 GB, so roughly 6 bits per weight instead of 16. It fits on a laptop but loses a little accuracy.
+
+### Should P_AI use the GitHub API, and does the Developer Program badge help?
+
+**Short answer:** "Yes to GitHub as a source, because my projects are part of what I know. The badge alone doesn't prove much."
+
+- It fits the one-folder design: a script writes READMEs, issues and commits as Markdown files.
+- The [Developer Program](https://docs.github.com/en/integrations/concepts/github-developer-program) is open to people with a GitHub API integration in production or development and a support email. It isn't a certification.
+- "Integrates with the GitHub API" is fine to say. GitHub's logo can't be P_AI's logo, or suggest that GitHub endorses it ([logo rules](https://brand.github.com/foundations/logo)).
+- It comes after Apple Notes sync, starting with public repos only.
+
+### How does the scoring work, and how do we avoid overfitting?
+
+**Short answer:** "Accuracy is correct answers divided by all questions. I tune on one set and check on a locked set I haven't looked at."
+
+- **Now:** 1 for correct, 0 for wrong. The seconds cover search plus writing the answer.
+- **Added the same night:** +1 for correct, 0 for a wrong "I don't know", -1 for a made-up answer. Also: is the right note ranked first, is the source right, and how long does each part take?
+- **Overfitting** can happen without training, if we keep changing P_AI until it only suits our own test questions. Separate practice and locked questions show whether that happened.
+
+### What is ground truth?
+
+**Short answer:** "The right answer, written down by a person before the test runs."
+
+If the notes don't hold the answer, the ground truth is "I don't know". Leo's birthday is an example: no note has it, so April 27 was wrong. That was Mom's birthday, in the same note.
+
+Sagar questioned this answer. The test notes are about made-up people, but the challenge was useful: every ground truth now comes with the exact quote that proves it, checked by an automatic test.
+
+### Should we comment out old tests when P_AI changes?
+
+**Short answer:** "No. Keep them, and add new ones. The history file records each version's scores."
+
+If the questions change along with the code, a higher score could just mean easier questions. Old bugs can also come back, and old tests catch that. That's called **regression testing**.
+
+### Could it answer "how did we fix this bug?" from GitHub?
+
+**Short answer:** "Yes, in two stages. First find the right pull request, then read its code."
+
+Pull requests already hold what changed and why. The quality depends on what was written there: an empty description gives P_AI little to work with.
+
+### Someone posted a similar RAG app. Are we copying?
+
+**Short answer:** "No. The pattern is common. Mine answers from my own changing notes, on my own machine, and later from my GitHub fixes."
+
+On January 1, 2027, Sagar found a LinkedIn post about an app that answers from 541 pages of GitLab's public handbook. It uses hybrid search, and code checks every quote before showing it. It reports 87.5% on 48 questions, and 5 of 5 unanswerable questions refused. That score can't be compared with ours, because the questions and documents are different.
+
+What we took from it: try hybrid search and quote checking. Quote checking alone wouldn't have caught the Leo mistake, because the quote was real but about the wrong person.
+
+### What is GitLab?
+
+**Short answer:** "A GitHub competitor: code storage, reviews and CI/CD pipelines in one place."
+
+Companies of all sizes use it, and it has a free tier. CI/CD pipelines test, build and release code. Data pipelines move and clean data, which is a different job.
+
+### Is the model bad at understanding my notes?
+
+**Short answer:** "Partly. Search was perfect on my test. Three answers were lost to our own code, and the rest were the model misreading what it was given."
+
+Layout matters too. Sagar separates topics with blank lines and connects ideas on one line or with arrows. P_AI throws some of that away before the model sees it, so we fix the preparation first. This isn't training: we give the model clearer input and a few examples.
+
+### Why did it say 900 is bigger than 1,400?
+
+**Short answer:** "It predicts words, it doesn't calculate. It wrote its conclusion first and the numbers after."
+
+The answer began "The Vancouver trip has a bigger budget", then listed 900 and 1,400 correctly. By then the conclusion was already written. Small models do this more often. This is our likely explanation, not a proven one. To test it, ask the model to list the facts first and then decide, and use several comparison questions instead of one.
+
+### How should P_AI read connections in notes?
+
+**Short answer:** "As related, not as cause and effect, unless the note says so clearly."
+
+Sagar's view: notes are scattered thoughts that somehow connect, so understand the sense first. The risk is that loose connections can become invented facts, like Leo's birthday. So P_AI may say things seem related, but only states what the note says.
+
+Example: the note says "bad sleep → coffee". P_AI can say they're linked. It can't say that coffee causes the bad sleep, because the note doesn't say which way it goes.
+
+### Can we make it answer step by step?
+
+**Short answer:** "Yes. It finds the lines first, checks that they answer the question, and only then decides. That's called step-by-step prompting."
+
+It may fix comparison mistakes and invented answers. It costs time, because the model writes more. It's tested as its own version, C.
+
+### Why were the baseline's answers firmer than B's?
+
+**Short answer:** "Probably because of our own rule, not the extra context. Version A had more context and was just as firm."
+
+The legend says to state only what a note says. No note says which amount is bigger, so B may have held back. Firm isn't the same as right: the baseline's firm answer was wrong.
+
+### Does the model see numbers as text?
+
+**Short answer:** "More or less. It sees everything as tokens, small pieces of text, and it has no calculator inside."
+
+It learned patterns about numbers, so easy sums often work and longer ones slip. The fix is **tool use**: the model picks the numbers and the operation, and code does the math.
+
+### Why Haiku and not another model?
+
+**Short answer today:** "Haiku is my starting point, because the job is small, it's cheap, and it runs in Canada. I'll confirm it against other models on my own test questions."
+
+The real reasons so far:
+
+- **The job is small.** Search finds the passages, and the model writes a short answer from them. That may not need a bigger model.
+- **Cost.** See the table.
+- **Location.** AWS lists a route for Haiku 5.5 that stays in its Canadian regions. That matters for private notes.
+
+| Model on AWS, Canada | In, per million tokens | Out, per million tokens | My estimate for 1,000 questions |
+| --- | --- | --- | --- |
+| Amazon Nova Lite | $0.064 | $0.256 | $0.22 |
+| Claude Haiku 5.5 | $0.11 | $0.55 | $0.44 |
+| Claude Sonnet 5.6 | $2.20 | $11.00 | $8.80 |
+
+Prices are in US dollars from AWS's price list on December 30, 2026. The estimate assumes 1,500 tokens in and 500 out per question.
+
+**Don't say Haiku is the cheapest or the best.** Nova Lite costs less, and nothing has been compared yet. Test all three on the same questions, then pick the cheapest one that is good enough. Write the scores here when they exist.
+
+### Does this use AWS credits?
+
+**Short answer:** "Yes, each question costs a little, so I build with a free local model and use AWS for the final scores."
+
+Twenty test questions on Haiku should cost about one cent. A database or server left running costs far more than the questions do.
+
+### What do big companies mean by multiple workers?
+
+**Short answer:** "Several copies of the app share the traffic, and slow jobs go to a queue that separate workers empty."
+
+- A **load balancer** sends each request to one of several copies of the app.
+- A **queue** holds slow jobs, such as reading a large PDF, so the user doesn't wait.
+- A **worker** takes jobs from the queue. If the queue grows, you add workers.
+- A **cache** keeps answers to repeated questions.
+
+P_AI has none of this today: an upload is handled while the user waits. The idea is to run two copies and a worker on the laptop, send fake traffic, and see what breaks first.
+
+### Can Docker workers make the test run faster?
+
+**Short answer:** "Not on one Mac. The bottleneck is the model, and there's only one graphics chip to run it."
+
+Docker on a Mac can't use that chip either, so Ollama runs outside Docker. Workers help when the slow part is waiting, such as calls to a cloud model, or when many files load in the background. The test's versions also share one database, so they have to run one after another.
+
+### Would an Ubuntu VM or a server make tests faster?
+
+**Short answer:** "A VM on my Mac wouldn't, because it shares the same hardware. A rented GPU server would, but it costs money."
+
+Teams run tests automatically on a server when code is pushed (CI), split them across machines (sharding), and use GPU servers that answer many questions together (batching).
+
+### Does Kubernetes stop test runs from clashing in the database?
+
+**Short answer:** "No. Kubernetes decides where containers run. I'd give each run its own database."
+
+Separate databases, transactions and locks control who can change what. For one person, Docker Compose with workers and a queue is enough.
+
+### Why not run the versions on GitHub CI?
+
+**Short answer:** "We can. It's free for public repos, and it can run all versions at once on separate machines."
+
+GitHub's standard Linux machines for public repos have 4 processors, 16 GB of memory and no graphics chip, so each answer is probably slower than on the Mac. Quick code checks can run on every push, and the full test when someone clicks a button. Only made-up notes go there.
+
+### What are a queue, Docker Compose and Kubernetes for?
+
+Think of a restaurant:
+
+- **Jobs** are order tickets, and the **queue** is the rail that holds them.
+- **Containers** are the cooks: packaged programs that do the work.
+- **Machines** are the kitchens.
+- **Docker Compose** opens one kitchen with all its cooks, using one command.
+- **Kubernetes** manages many kitchens: it decides which cook works where and replaces any who drop out.
+
+A queue lets the app reply right away while workers do slow jobs in the background. If a worker crashes, its job goes back in line.
+
+### Two workers sync the same note at once. What goes wrong?
+
+Sagar's answer: a **lost update**, where one person's change disappears under another's. That's the right name for a real problem. Seeing old data while someone else is writing is a **stale read**.
+
+In P_AI today, the likely result is a duplicate. Both workers remove the old copy and both add a new one. Two fixes: a **lock**, so one waits for the other, and a **unique rule** in the database, so the same note can't exist twice.
+
+### What crashes: the task or the worker?
+
+**Short answer:** "Either one. If a job fails, the queue retries it. If a worker dies, Kubernetes or Docker starts a new one, and its job goes back in line."
+
+A job that keeps failing goes to a **dead-letter queue**, so it doesn't block the rest.
+
+### Should I learn JavaScript or stay with Python?
+
+**Short answer:** "Both, each for what it's good at. Python runs the AI and the backend, and TypeScript runs the screen."
+
+TypeScript is JavaScript with types, which catch many mistakes before the code runs. It builds on JavaScript you already know.
+
+### Is the proof the ground truth?
+
+No. The answer is the ground truth. The proof is the line in the note that shows it's right, and "must have" is what the script looks for. Question 22's proof was cut off by mistake, so Sagar couldn't check it, but the score wasn't affected.
+
+### Why did it give the right answer and then say "I don't know"?
+
+It writes a word at a time and doesn't plan the whole reply. The prompt tells it to answer from the notes, and to say "I don't know" when it can't. A small model can follow both at once.
+
+### So is it the model we have to switch?
+
+Not first. Only 2 of the 6 misses were the model's. Our rules lost 2 and search lost 2. Claude first told Sagar it was probably the model, and corrected that after tracing each miss.
+
+### Could it correct itself before the final answer? Is that backpropagation?
+
+Sagar's idea, and a real technique called self-correction. It isn't backpropagation or fine-tuning: those change the model for good, while this only gives it a second try at one answer. Research says small models are poor at noticing their own mistakes, and do better when something else tells them when to look again. So DE2 and MC2 run the second look only when our code flags something, and the model decides.
+
+## Buzzwords, in plain words
+
+| Word | What it means | Where P_AI uses it |
+| --- | --- | --- |
+| RAG | Find the right text first, then let a model answer from it | The whole app |
+| Chunking | Cutting notes into pieces | Version B changes this |
+| Embedding | Numbers that stand for the meaning of a text | Search |
+| Retrieval, top-k | Finding the k closest chunks. Ours is 4 | Search |
+| Recall@4 | How often the right note is in the top 4 | "Note found" in the scores |
+| Grounding | Answering only from the given text | The prompt |
+| Hallucination | A confident answer the text doesn't support | Leo's birthday |
+| Abstention | Correctly saying "I don't know" | "Said don't know" in the scores |
+| In-context learning | Teaching with instructions or examples in the prompt, without training | The legend |
+| Chain of thought | Working in steps before answering | Version C |
+| NER, named entity recognition | Finding names, places and dates in text | Not used yet. Step 1 of version C, "who is the question about?", is close to it |
+| Entity linking | Deciding which person or thing a fact belongs to | What went wrong with Leo |
+| Ground truth | The known right answer | The test |
+| Ablation study | Changing one thing at a time to see what it does | Baseline, A and B |
+| Overfitting | Getting good at the test and not at the real job | Why some questions are locked |
+| Bottleneck | The slowest part, which sets the speed of everything | The model writing answers |
+| Isolation | Runs or users can't touch each other's data | The test has its own database |
+| Transaction | A group of changes all happen, or none do | Sync saves all notes at once |
+| Lock | Only one worker at a time changes something | Not used yet |
+| Queue | Holds jobs and hands them to workers | Step 7 |
+| Idempotency | Doing the same job twice does no harm | Syncing twice doesn't duplicate notes |
+| CI | Tests run automatically when code is pushed | Step 7 |
+| Kubernetes | Runs many containers across many machines | Not needed for one person |
+| Leave-one-out | Remove one piece and ask again, to see if it caused the answer | `evals/explain.py` |
+| Calibration | Sounding as sure as you are right | Question 57 |
+| Hedging | Being too careful to give an answer | Version B on question 57 |
+| Regression | Something that used to work and broke | PASS turning into WRONG |
+| Source priority | Which source wins when several have an answer | The calendar idea |
+
+## How we'll build it together
+
+Started January 1, 2027.
+
+1. Claude gives one small TypeScript snippet, and says what it does, which file it goes in, and what it connects to.
+2. Sagar puts it in place.
+3. Sagar says in their own words what it does.
+4. Claude checks the wiring, and we run it.
+5. Anything learned or asked goes in this file.
+
+## Still open
+
+- Are iCloud notes the main place, or are there others? Should the Apple Notes script copy only a "P_AI" folder? Later, which messages and which calendar?
+- What may be sent to a cloud model, and what must stay on the laptop?
+- Does Sagar agree to the proposed version one?
+- What are three real questions Sagar would ask it? They become the first test questions.
+- Which model wins on our own test questions?
+
+## Build log
+
+### Step 1: get it running on the Mac
+
+Given to Sagar on January 1, 2027. Two fixes, each placed by Sagar:
+
+1. `pyproject.toml`: add `pdfminer.six`, which the code used but never listed. Without it, a fresh install crashes.
+2. `app/main.py`: turn on pgvector before creating the tables. Without it, a new database doesn't know what a vector is.
+
+**What to remember:** "it works on my machine" often means something is installed there that the project never wrote down.
+
+Sagar ran it on January 1, 2027. The app started on the Mac, with Postgres running in Docker.
+
+### Step 2: use free models on the Mac
+
+Done January 1, 2027. Sagar added `local_models.py`, which talks to Ollama, and a `USE_LOCAL` setting that picks the Mac or AWS.
+
+- **bge-m3** turns text into 1,024 numbers, called an **embedding**. Notes with similar meaning get similar numbers, which is how search works.
+- **gemma3:4b** writes the answer.
+
+First results, using one made-up note, "Leg day is Tuesday":
+
+| Question | Answer |
+| --- | --- |
+| When is leg day? | "Tuesday [0]." |
+| What is my dog called? | "I don't know based on the provided documents." |
+
+Two questions aren't a score. They only show that the parts are connected.
+
+**Is `USE_LOCAL=true` the Mac or AWS?** The Mac. When it's true, the function returns the local answer straight away, so the AWS lines below it never run.
+
+**Does the app have to restart after changing `.env`?** Yes. It reads that file only when it starts.
+
+### Step 3: read real notes
+
+Given to Sagar on January 1, 2027. A new address, `/notes/sync`, reads every Markdown file in the notes folder. Sagar has 13 notes in it.
+
+Done the same evening. All 13 notes loaded, and the first real question was answered correctly with its source. What the output showed, and what comes next, is in `plan.md`.
+
+**What to remember:** when an answer is wrong, look at the snippets first. If the right note isn't there, search failed. If it is there, the model failed.
+
+### Step 4: save the work and get a score
+
+Sagar asked Claude to do the commits, write the 20 questions and prepare the scoring. File access to the Mac wasn't connected, so the questions use 12 made-up notes instead of the real ones. The code went to GitHub in pull request 2.
+
+The test uses its own database, `p_ai_eval`, so the real notes aren't touched. Claude tested the script with a stand-in for the models. The real score has to come from Sagar's Mac.
+
+**Baseline, January 1, 2027, on Sagar's Mac: 17 out of 20.** Search found the right note 15/15, answers were right 14/15, and it said "I don't know" correctly 3/5. Question 15 was lost to the 700-character cut. Questions 19 and 20 were made up from unrelated facts in the notes. Question 2 passed but cited a source that doesn't exist. After the first two, answers took about 2.5 seconds.
+
+**Bigger test, same evening.** It has 49 made-up notes, 40 practice questions and 20 locked ones. Each run shows the ground truth, writes a table, and adds a line to `evals/HISTORY.md` in the repo. The first run on Sagar's Mac scored 31 out of 40.
+
+**Sagar's November 2025 plan** set out a one-week build: FastAPI, S3, a database on AWS with pgvector, and Bedrock. The comparison with today is in `plan.md`.
+
+**Versions A and B, same evening.** Sagar said go. The test grew to 56 notes, 58 practice questions and 26 locked ones, including messy notes in Sagar's style. One command runs baseline, A and B and compares them. Version C waits until those results are in.
+
+**First ablation results, January 1, 2027.** Baseline 46, A 47 and B 50 out of 57, after fixing four grading mistakes by hand. Sagar's idea of reading notes by their layout gave the biggest gain, and it improved search too. Leo still gets Mom's birthday, which version C is meant to catch.
+
+**Version C, same night.** It printed 51 and was 50 after reading every answer, the same as B, and 65% slower. Its steps showed that it approved its own mistakes, and that our code threw away one right answer.
+
+**Version DE, same night.** Sagar asked if this many small versions really help, and suggested testing D and E together. Both are now one version, with a quick test of 20 hard questions.
+
+**Sagar asked: "What is the big lesson?"** If you mark your own exam, a wrong answer you believed still looks right. C did that with Leo's birthday. So something else has to check, and here that's plain code.
+
+**Sagar asked: "Is ablation at this level really helping?"** It showed that the reading guide helps and the five steps don't. From here on, changes are bigger and the hard questions go first.
+
+**Sagar asked: "Isn't that hardcoding?"** Partly, yes. No names are written in the code, but the rule fits only notes laid out like "Mom - ...". Rules are fine as a safety net and bad as the brain. So two versions without rules were added: EX (examples in the prompt) and Q (a newer model).
+
+**Sagar asked: "What's the real issue?"** The model matches words but doesn't check whose fact it is. Sources are in `BEHAVIORS.md`.
+
+**Sagar's reaction to DE on question 27:** it answered "95 a month" and then added "I don't know". B did this too, and the baseline didn't. Sagar prefers the older, looser prompt, so version M keeps the splitting and uses three loose rules.
+
+**Version DE on the hard questions: 18 of 20**, against 13 for B. Sagar then asked to drop the strict rules completely and keep it to two tests: M (loose rules) and MC (loose rules plus the code). Older versions don't need to run again, because their answers are saved.
+
+**M and MC, just after midnight on January 2, 2027.** M got 15 of 20 and MC got 20 of 20. Sagar's loose rules beat Claude's strict ones, and the code fixed the rest.
+
+**Sagar asked: "How did it get beagle?"** The dog sitting note says Biscuit is "a nine year old beagle". It never says Biscuit is Sam's. The question said "Sam's dog", so the model took the only dog in the notes and agreed. Going along with something wrong in the question is called accepting a **false premise**.
+
+**Sagar asked: "How many types of notes do we test on? I'm worried it's overfitting."** Right to worry. Of 56 notes, 48 were short lists and 8 were long stories. There were no tables, transcripts, logs or emails, and money was covered only by small notes. 10 new notes and 30 questions were added (`--mixed`), and the code wasn't changed to suit them.
+
+**Sagar asked: "Could Google Colab with CUDA run the tests faster?"** Probably faster, yes. CUDA is NVIDIA's way of running work on its graphics cards, and Ollama uses it by itself. It needs setup for Postgres, and only made-up notes should go there.
+
+**Version MC on all 57: 54**, against 56 for DE. The 20 hard questions had MC ahead, so the quick test alone was misleading.
+
+**Sagar asked to use only real notes, with different seeds.** The word seed is right. The new private test reads the real notes on the Mac, never changes them, and can rearrange copies. The repo doesn't need to be private for this.
+
+**First test on real notes, January 2, 2027: DE 34 of 40, MC 32.** Claude wrote 40 questions, and Sagar spotted that one proof was cut off, so all 40 were checked again. Sagar also rejected the questions drafted by the local model: a good question is one a person would really ask.
+
+**Claude corrected itself the same night.** It first blamed the model for the misses. Tracing each one showed that 4 of the 6 came from our own code and search.
+
+**Sagar asked: "Isn't this hardcoding again?"** Partly. A hand-written rule still spots the problem, but the model now decides the answer. Comparing and adding is still done by code, because code is better at math.

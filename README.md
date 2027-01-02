@@ -167,6 +167,8 @@ To test on your own notes, run `python evals/mine.py`. Your local model drafts q
 then `python evals/run.py --mine` scores them. Add `--seed 7` to rearrange copies of the notes first. All of
 this stays in `~/Documents/P_AI-test`, outside the repository.
 
+The plan, every decision, what we learned about the model and the results are in [docs](docs).
+
 Results go to `evals/results/latest-compare.md`, and each run adds its scores to `evals/HISTORY.md`.
 
 ## Tests

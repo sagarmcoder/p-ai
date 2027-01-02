@@ -1,0 +1,171 @@
+# P_AI results and evidence
+
+The findings worth showing, each with the real answer behind it. This is the source for the final README. All notes and people quoted here are made up. Finding 8 is from Sagar's real notes, so it has scores only. Every answer is from gemma3:4b on Sagar's Mac, January 1, 2027.
+
+## Scores
+
+57 questions over 56 notes. Corrected after reading every answer.
+
+| Version | What changed | Correct | Right note first | Writing time |
+| --- | --- | --- | --- | --- |
+| Baseline | Chunks cut at 700 characters | 46 (81%) | 39 of 44 | 3.7 s |
+| A | The model reads whole chunks | 47 (82%) | 39 of 44 | 3.9 s |
+| B | A, plus notes are read by their layout | **50 (88%)** | **44 of 44** | 5.1 s |
+| C | B, plus five answering steps | 50 (88%) | 44 of 44 | 8.4 s |
+
+B leads the baseline by four questions. That's promising, not proof. C printed 51, but reading the answers brings it to 50, the same as B, and it takes 65% longer to write. The 26 locked questions haven't been used.
+
+## Finding 1: the answer was there, but our code cut it off
+
+**Question 15:** "When do I need to order the herb seeds?"
+
+> Note: "I need to order the seeds by February 20"
+
+| Version | Answer |
+| --- | --- |
+| Baseline | "I don't know based on the provided documents." |
+| A | "I need to order the seeds by February 20 [0]." |
+
+**Decision:** send whole chunks. The same change fixed questions 30 and 31. **Cost:** with more text to read, A also broke 49 and 54.
+
+## Finding 2: the layout of a note carries meaning
+
+**Question 51:** "How old is Arun?" The notes don't say.
+
+> Dad - turns 61 in November
+> Arun - allergic to shellfish
+
+| Version | Answer |
+| --- | --- |
+| Baseline and A | "Dad - turns 61 in November [0]" |
+| B | "Arun - allergic to shellfish [1]. I don't know how old Arun is based on the provided documents." |
+
+**Question 44:** "When do I have to pay the parking fine?" It sits in a note titled "ideas for summer".
+
+| Version | Answer |
+| --- | --- |
+| Baseline and A | "Rent is 1,350, due on the 1st [0]." |
+| B | "You have to pay the parking fine before the 14th [1]." |
+
+**Decision:** split notes where the writer left two blank lines, keep the title on every piece, and tell the model how to read arrows, bold and lines. This was Sagar's idea, from how they write their own notes.
+
+## Finding 3: a right answer can come from wrong reasoning
+
+**Question 54:** "Which pack of running socks is cheaper per pair?" 3 pairs cost 18 (6 each), and 6 pairs cost 30 (5 each).
+
+| Version | Answer | Problem |
+| --- | --- | --- |
+| Baseline | "...18, which is 9 per pair... 30, which is 5 per pair. Therefore, the 6 pack is cheaper" | Right answer, wrong sum. 18 ÷ 3 is 6, not 9 |
+| B | "...costs 18... costs 30. Therefore, the 3 pack is cheaper per pair." | Compared totals, never divided |
+
+**Lesson:** the score alone hides this. Reading the answers showed it.
+
+## Still wrong in every version
+
+**Question 19:** "When is Leo's birthday?" The note gives Mom's birthday, and only a gift for Leo. All three answered "Leo's birthday is April 27 [0]." Questions 38 and 40 fail the same way: a true fact given to the wrong person or thing.
+
+## A new mistake that B made
+
+**Question 49:** "When is Rita off?" B said "Rita is off on Friday [1]." The notes say that Rita *starts* June 1, and that *Farah* is off next week. "Friday" appears in the note's title, "work stuff friday". That's our suspicion, and `evals/explain.py 49` tests it.
+
+**Question 57:** "Do I have more in my emergency fund or in my car savings?" Baseline and A answered firmly and wrongly: "more in your emergency fund". B listed 3,200 and 4,500 and stopped. Our guess is that the legend's rule, "only state a fact if a note says it", made B avoid comparing. If C doesn't fix it, test a rule that allows comparing and adding numbers.
+
+## Finding 4: thinking in steps moved the mistakes, it didn't remove them
+
+| | Questions |
+| --- | --- |
+| C fixed | 27 (only just), 40, 49 |
+| C broke | 17, 39, 55 |
+| Still wrong | 19, 38, 54, 57 |
+
+- **Fixed, 40:** "When is the next oil change for my bike?" C said "I don't know" instead of using the car's 94,000 km.
+- **Broken, 55:** "Is my rent higher now than it was in my old apartment?" B compared 1,350 and 1,180 correctly. C said "I don't know".
+- **Still wrong, 19:** "Leo's birthday is on April 27 [0]."
+
+**Decision:** keep B as the base. C costs more time for the same score.
+
+## Finding 5: code checks were the biggest jump so far
+
+The 20 hard questions, January 1, 2027. These are mostly questions that went wrong before, so scores are low on purpose. Don't compare them with the 57-question scores.
+
+| | Baseline | A | B | C | DE |
+| --- | --- | --- | --- | --- | --- |
+| Correct, of 20 | 9 | 10 | 13 | 14 | **18** |
+| Wrong answers | 9 | 10 | 6 | 4 | **1** |
+| Said "I don't know" correctly, of 8 | 3 | 2 | 4 | 5 | **8** |
+| Writing time | 4.2 s | 4.2 s | 5.6 s | 10.0 s | 3.8 s |
+
+- **Fixed, compared with B:** 19 (Leo), 38, 40, 49, 54 and 57.
+- **Broke, 33:** "How much do my phone and internet cost together?" The code said 160 instead of 115. The phone bill is in two notes and was added twice. Fixed in code since, not rerun yet.
+- **Still wrong, 27:** it said 95 a month, then "I don't know".
+- **Careful:** the code was written after seeing these mistakes, so this score is flattering. The locked questions will show if it holds up. These are the script's own grades.
+
+## Finding 6: loose rules plus code got all 20 hard questions
+
+| | B | C | DE | M | MC |
+| --- | --- | --- | --- | --- | --- |
+| Strict rules in the prompt | yes | yes, plus steps | yes | no | no |
+| Code checks and math | no | no | yes | no | yes |
+| Correct, of 20 | 13 | 14 | 18 | 15 | **20** |
+| Wrong answers | 6 | 4 | 1 | 5 | **0** |
+| Writing time | 5.6 s | 10.0 s | 3.8 s | 2.6 s | 4.7 s |
+
+- **Sagar's loose rules beat the strict ones:** M got 15 against 13 for B, in half the time. It fixed 27 and 49 and broke nothing in this set.
+- **The code fixed the rest:** M still got 19, 38, 40, 54 and 57 wrong. All five are questions about whose fact it is, or math.
+- **Part of the gain from DE to MC is the phone bill fix (33),** not the loose rules. 27 is the one the rules fixed.
+- **Careful:** we've worked on these 20 questions all evening. 20 of 20 means the known mistakes are fixed, not that P_AI is always right.
+
+## Finding 7: 56 of 57, and why we don't trust it yet
+
+| | Baseline | A | B | C | DE |
+| --- | --- | --- | --- | --- | --- |
+| Correct, of 57 (script's grades) | 46 | 47 | 50 | 51 | **56** |
+| Wrong answers | 9 | 10 | 6 | 4 | **0** |
+| Said "I don't know" correctly, of 13 | 8 | 7 | 9 | 10 | **13** |
+| Writing time | 3.7 s | 3.8 s | 5.1 s | 8.4 s | 4.3 s |
+
+The only miss is 27. But the code was written after reading the mistakes on these same questions, and 48 of the 56 notes are short lists in one style. This is where **overfitting** hides. The mixed test has tables, a transcript, lecture notes, an error log, a journal, an email, a policy, a checklist and a note full of typos.
+
+## Finding 8: on real notes, the code around the model was the bigger problem
+
+First test on Sagar's own 13 notes, with 40 questions (32 the notes answer, 8 they don't). Jan 2, 2027, on the Mac.
+
+**DE: 34 of 40, no wrong answers, and "I don't know" on all 8 it couldn't know.** All 6 misses were "I don't know" when the notes had the answer.
+
+| Cause | Questions | What happened |
+| --- | --- | --- |
+| Our hardcoded rules | 13, 18 | 13: the check threw away a useful answer over a number that was only in a note's name. 18: two bold lines in a row were both read as titles, and only the second was kept. |
+| Search | 17, 32 | The model gets the 4 closest pieces. The line with the answer was ranked 9th and 5th. |
+| The model | 8, 30 | It had the right piece and still said it didn't know. On 30 it gave the right answer first. |
+
+**MC: 32 of 40 by the script, 33 by hand.** It fixed 30 but lost 21 and 24. It was also marked wrong on 14, because the question accepted one form of a word and not another. It said "I don't know" on all 8 it couldn't know.
+
+| | DE | MC |
+| --- | --- | --- |
+| Right (script) | 34/40 | 32/40 |
+| Wrong answers | 0 | 1, by the grading gap on 14 |
+| Right note found | 31/32 | 31/32 |
+| Clear source | 17/32 | 16/32 |
+| Writing time | 9.2 s | 9.1 s |
+
+- **The two are too close to call.** One or two questions could be chance.
+- **The hardcoded check threw out a good answer in both:** 13 in DE, and 24 in MC each time over a number from a note's name.
+- **"Never both" didn't fix the contradictions.** MC has that rule and still broke it on several questions. That part points to the small model.
+
+- **Changing the model first would have been the wrong move:** it can't read a line it never gets.
+- **Our test hid the search problem.** "Note found" only compared titles, and long notes have many pieces. "Line found" now checks for the line itself.
+- **The made-up notes hid it too.** They're short, so the right note nearly always meant the right line.
+
+## Mistakes in the test itself
+
+Four of our own grading decisions were wrong, and were found by reading the answers: two good refusals marked wrong, one unfinished comparison marked right, and one unfair question, now removed.
+
+## The final README, on one screen
+
+1. One line on what P_AI is, and a short recording.
+2. The scores table above.
+3. Findings 1 and 2, as before-and-after answers.
+4. What it still gets wrong.
+5. How to run it with one command.
+
+Credit: a LinkedIn post about a similar app gave us the ideas of quote checking and hybrid search, if we end up using them.
