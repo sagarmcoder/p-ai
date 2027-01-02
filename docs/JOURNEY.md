@@ -767,3 +767,15 @@ January 2, 2027, 10:39 AM. Read by hand, today's cutting got 35 of 40 and Fading
 January 2, 2027. Over all 70 questions, M got more right than M2 in every set. So reading 4 pieces is better than 10 for this model. Sagar's question of whether changing the cutting helps has an answer for now: not clearly. Today's cutting got 62 and Fading text 64, which is a tie, and today's cutting is the simplest and fastest.
 
 **Claude's suggestion, for Sagar to decide:** stop changing the cutting, keep M, and test a stronger model on the same questions.
+
+### Sagar's architecture idea: one part finds, another writes
+
+January 2, 2027, 12:28 PM. Before more testing, Sagar asked for a full analysis of every answer, and for everything so far to be locked. That's `CHECKPOINT.md`.
+
+**The idea:** let the local part only find the right pieces, keep the best sets and tests for that first phase, and let something else write the answer. "Just arch idea. Let's talk about this."
+
+**Where we are already:** P_AI works in two phases today. `bge-m3` and Postgres find the pieces, and Gemma only writes. So the idea means swapping the writer and keeping the finder. It also means scoring the phases apart: was the right line found, and when it was, was the answer right?
+
+**Open:** which model writes, whether pieces of real notes may leave the Mac for it, and whether 10 pieces does better with a stronger writer. Nothing is built or run until Sagar decides.
+
+**Sagar's view on cutting:** probably no more of it, because there's no point in tuning it for a model this small.

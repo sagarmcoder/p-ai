@@ -415,6 +415,8 @@ The question costs assume 1,500 tokens in and 500 out each.
 - [x] Write both, check them the same way, then lock the code.
 - [x] Run M's six sets on the Mac (Sagar said go, January 2, 2027). Today's cutting and Fading text tie, see Finding 11 in `RESULTS.md`.
 - [x] Run M2's six sets right after. M beats it in every set, see Finding 12.
+- [x] Lock everything as tested: commit `4367cde`, described in `CHECKPOINT.md`.
+- [ ] Discuss: keep the finding part, and let a stronger model write the answers (Sagar's idea).
 - [ ] Sagar reads the answers side by side and picks what's next. Claude's pick: gemma4:12b (7.2 GB, same family, free), on the two tied sets, same 70 questions.
 - [ ] Later: a better model on the winning setup, then let it ask for the next piece itself.
 - [ ] After the batch: reword "never both" as what to do, and measure it alone.
