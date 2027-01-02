@@ -31,6 +31,7 @@ The model drafted these from your notes. It makes mistakes, so check every one:
 - Reword the rest the way you would really ask. Drafts copy the note's words, which is too easy.
 - **Must have** is what a right answer has to contain. Use | between spellings, such as 60 | sixty,
   and ; between things that must all be there.
+- Optional: **Must not have** lists words that make an answer wrong, with | between them.
 - If the answer needs two notes, write both with " + " between them, and do the same for Proof.
 - Add your own, above all ones your notes can't answer. For those, write "Note: none".
 """
@@ -59,6 +60,13 @@ def squash(text: str) -> str:
     return " ".join(text.split())
 
 
+def options(text: str) -> list[str]:
+    """Turn "60 | sixty ; days" into ["60|sixty", "days"]."""
+    parts = ["|".join(o for o in (squash(o.lower()) for o in part.split("|")) if o)
+             for part in text.split(";")]
+    return [p for p in parts if p]
+
+
 def parse(text: str) -> list[dict]:
     """Read questions.md into the same shape as the made-up questions."""
     items = []
@@ -71,8 +79,7 @@ def parse(text: str) -> list[dict]:
         if not question or not note:
             raise SystemExit(f"{where} needs a Question and a Note.")
         none = note.lower() == "none"
-        must = [" ".join(part.lower().split()) for part in fields.get("must have", "").split(";")]
-        must = ["|".join(o.strip() for o in part.split("|") if o.strip()) for part in must if part]
+        must = options(fields.get("must have", ""))
         if not none and not must:
             raise SystemExit(f"{where} needs something after Must have.")
         items.append({
@@ -80,8 +87,10 @@ def parse(text: str) -> list[dict]:
             "kind": "not in notes" if none else "mine", "question": question,
             "notes": [] if none else [n.strip() for n in note.split(" + ")],
             "truth": fields.get("answer", "") or "Not in the notes. It should say: I don't know",
-            "must_include": [] if none else must, "must_exclude": [],
-            "proof": fields.get("proof", "") if none else fields.get("proof", "").split(" + "),
+            "must_include": [] if none else must,
+            "must_exclude": options(fields.get("must not have", "")),
+            "proof": fields.get("proof", "") if none else (
+                fields.get("proof", "").split(" + ") if " + " in note else [fields.get("proof", "")]),
         })
     if len({i["id"] for i in items}) != len(items):
         raise SystemExit("Two questions have the same number.")

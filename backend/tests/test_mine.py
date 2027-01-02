@@ -27,7 +27,8 @@ def test_questions_are_read_from_the_file():
 
 
 def test_an_answer_can_need_two_notes():
-    item = parse("## 1\nQuestion: Which?\nMust have: 5\nNote: A + B\nProof: a 5 + b 3\n")[0]
+    item = parse("## 1\nQuestion: Which?\nMust have: 5\nMust not have: b is | 3 is\nNote: A + B\nProof: a 5 + b 3\n")[0]
+    assert item["must_exclude"] == ["b is|3 is"]
     assert item["notes"] == ["A", "B"] and item["proof"] == ["a 5", "b 3"]
 
 
