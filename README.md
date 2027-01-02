@@ -101,6 +101,42 @@ Health check:
 curl http://127.0.0.1:8080/healthz
 ```
 
+## Run It Locally Without AWS
+Answers Markdown notes with free models through [Ollama](https://ollama.com). Needs Docker and Ollama running.
+
+```bash
+docker run -d --name p-ai-db -e POSTGRES_PASSWORD=local -e POSTGRES_DB=p_ai \
+  -p 127.0.0.1:5433:5432 pgvector/pgvector:pg17
+ollama pull bge-m3
+ollama pull gemma3:4b
+```
+
+In `backend/.env`:
+
+```bash
+DB_URL=postgresql+psycopg2://postgres:local@localhost:5433/p_ai
+S3_BUCKET=local
+USE_LOCAL=true
+NOTES_DIR=~/Documents/P_AI-notes
+```
+
+Start the app, then load the `.md` files in `NOTES_DIR`:
+
+```bash
+curl -X POST http://127.0.0.1:8080/notes/sync
+```
+
+PDF upload still needs S3.
+
+## Evaluation
+Twenty questions over made-up notes, including five the notes can't answer. It scores search and
+answers separately, and uses its own database (`p_ai_eval`).
+
+```bash
+cd backend
+python -m evals.run
+```
+
 ## Tests
 The retrieval tests need a PostgreSQL database with `pgvector` available. They run in a
 scratch schema inside a transaction that is rolled back, so existing tables are not touched.
@@ -115,6 +151,7 @@ TEST_DB_URL=postgresql+psycopg2://USER:PASSWORD@localhost:5432/DBNAME pytest
 ## API Endpoints
 - `GET /healthz`
 - `POST /ingest/file`
+- `POST /notes/sync`
 - `POST /query/search`
 - `POST /query/query`
 
