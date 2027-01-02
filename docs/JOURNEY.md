@@ -564,3 +564,29 @@ Two corrections. The model isn't untouched: gemma3:4b was fine-tuned by Google t
 **Proposed by Claude, waiting for Sagar:** a version called **M2**. It's MC2 without the fact check, the math code and the second look, and with nothing added. MC2 and M2 both run on the old 40 questions, plus 10 to 15 new ones that Sagar writes and keeps unseen until M2 is finished. Later, as its own test, a short note by Sagar about how they write, for the model to read: the encyclopedia idea, in Sagar's words.
 
 **The honest risk:** on the 20 hard made-up questions, the version without code checks (M) got 15 and the one with them (MC) got 20. So M2 may give more wrong answers about whose fact something is. That would be a reason for a better model, not for new rules.
+
+### How does Sagar write notes?
+
+In Sagar's words, summed up, January 2, 2027:
+
+- A line of many equal signs or hyphens separates topics. So do blank lines. The topics on either side may be **loosely coupled**: different, but around the same idea.
+- Bold and arrows are used a lot too.
+- Notes are for whatever is on Sagar's mind, often without a reason. The goal is to look back, remember why it was written, connect the dots and stay organized.
+
+Sagar said not everything here has to be used. What to use is still open. It would be tested by itself, after M2.
+
+**What the code does today:** it splits only at two or more blank lines. A line of equal signs or hyphens isn't a break, so the topics around it stay in one piece. Claude checked this on a made-up example. Whether those lines survive the export from Apple Notes isn't checked yet.
+
+### What's the difference between Sagar's questions and Claude's?
+
+Claude wrote the 40 after reading the notes, so they tend to follow the notes' words and go for facts that are easy to check. Sagar asks the way they really think, often without remembering what the note says. That's the job P_AI has to do. Claude also builds the code, so Claude shouldn't be the one who knows the test questions.
+
+### If we don't change the code because of them, are the old questions still unseen?
+
+The model never remembers them, so to the model they're always new. The risk is in us: 10 pieces, the checks and MC2 were all chosen after reading those answers. If we stop changing things because of them, they stay useful for comparing versions. For a fair final score, new ones are better.
+
+### What does "reads 4 pieces" or "reads 10 pieces" mean?
+
+Long notes are cut into pieces. For each question, search ranks all the pieces by how close they are in meaning, and the model only reads the top few. With 4, the right piece can be missed: it was ranked 5th and 9th on two questions. With 10, it's nearly always there, but so is more text that has nothing to do with the question. We picked 10 after seeing those two misses, so M (4) against M2 (10), with everything else the same, tests whether it really helps.
+
+**Status:** Sagar likes testing M, M2 and MC2, and hasn't said go yet.
